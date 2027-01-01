@@ -1,14 +1,15 @@
 @model WebQLBH.Models.KhachHang
 @{ ViewData["Title"] = "Thêm Mới Khách Hàng"; }
-<h2>Thêm Mới Khách Hàng</h2>
-<form asp-action="Create" method="post">
-    <div><label>Họ Khách Hàng:</label><br /><input asp-for="HoKH" /></div><br />
-    <div><label>Tên Khách Hàng:</label><br /><input asp-for="TenKH" /></div><br />
-    <div><label>Điện Thoại:</label><br /><input asp-for="DienThoai" /></div><br />
-    <div><label>Email:</label><br /><input asp-for="Email" /></div><br />
-    <div><label>Địa Chỉ:</label><br /><input asp-for="DiaChi" /></div><br />
-    <div><label>Xã / Phường:</label><br /><select asp-for="MaXP" asp-items="ViewBag.MaXP"></select></div><br />
-    <div><label>Tên Đăng Nhập:</label><br /><input asp-for="TenDN" /></div><br />
-    <div><label>Mật Khẩu:</label><br /><input asp-for="MatKhau" type="password" /></div><br />
-    <div><button type="submit">Lưu</button> | <a asp-action="Index">Quay Lại Danh Sách</a></div>
+<h1 class="h4 fw-bold mb-3">Thêm Mới Khách Hàng</h1>
+<form asp-action="Create" method="post" class="a-card a-form">
+    <div asp-validation-summary="All" class="text-danger small"></div>
+    <div><label class="form-label small fw-semibold">Họ Khách Hàng:</label><input class="form-control" asp-for="HoKH" /></div>
+    <div><label class="form-label small fw-semibold">Tên Khách Hàng:</label><input class="form-control" asp-for="TenKH" /></div>
+    <div><label class="form-label small fw-semibold">Điện Thoại:</label><input class="form-control" asp-for="DienThoai" /></div>
+    <div><label class="form-label small fw-semibold">Email:</label><input class="form-control" asp-for="Email" /></div>
+    <div><label class="form-label small fw-semibold">Địa Chỉ:</label><input class="form-control" asp-for="DiaChi" /></div>
+    <div><label class="form-label small fw-semibold">Xã / Phường:</label><select class="form-select" asp-for="MaXP" asp-items="ViewBag.MaXP"></select></div>
+    <div><label class="form-label small fw-semibold">Tên Đăng Nhập:</label><input class="form-control" asp-for="TenDN" /></div>
+    <div><label class="form-label small fw-semibold">Mật Khẩu:</label><input class="form-control" asp-for="MatKhau" type="password" /></div>
+    <div><button type="submit" class="btn btn-sports">Lưu</button> <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a></div>
 </form>

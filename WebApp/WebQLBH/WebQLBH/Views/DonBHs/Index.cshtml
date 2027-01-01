@@ -1,6 +1,5 @@
 @model IEnumerable<WebQLBH.Models.DonBH>
 @{
-    Layout = "_AdminLayout";
     ViewData["Title"] = "Danh Sách Đơn Bán Hàng";
     bool isAdmin = Context.Session.GetString("UserRole") == "Admin";
 }
@@ -17,20 +16,6 @@
     }
 </div>
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
-        @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show py-2 small" role="alert">
-        @TempData["ErrorMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
 
 <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
     <div class="table-responsive">

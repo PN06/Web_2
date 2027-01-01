@@ -12,6 +12,10 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
 
+        document.getElementById("adminSidebarBackdrop")?.addEventListener("click", function() {
+            sidebar.classList.remove("mobile-open");
+        });
+
         // Khôi phục trạng thái thu gọn trên Desktop
         if (window.innerWidth >= 992 && localStorage.getItem("admin_sidebar_collapsed") === "true") {
             sidebar.classList.add("collapsed");

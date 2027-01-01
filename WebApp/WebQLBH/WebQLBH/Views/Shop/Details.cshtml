@@ -1,19 +1,30 @@
 @model WebQLBH.Models.SanPham
+@using WebQLBH.Helpers
+@inject WebQLBH.Data.AppDbContext DbContext
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = Model.TenSP;
+    int phanTram = PricingHelper.PhanTramGiam(PricingHelper.VoucherHieuLuc(DbContext), Model.MaSP);
+    decimal giaBan = PricingHelper.GiaSauGiam(Model.DonGia, phanTram);
 }
 
 <div class="container py-4">
     <div class="bg-white border rounded-3 p-4 shadow-sm">
         <div class="row g-4 align-items-center">
-            <div class="col-md-5 text-center bg-light rounded-3 p-5">
-                <i class="bi bi-trophy-fill text-warning display-1"></i>
+            <div class="col-md-5 text-center bg-light rounded-3 p-3">
+                <img src="/images/sanpham/@Model.AnhDD" alt="@Model.TenSP" class="img-fluid rounded-3" style="max-height: 420px;"
+                     onerror="this.onerror=null; this.src='/images/no-image.svg'" />
             </div>
             <div class="col-md-7">
                 <span class="badge bg-dark mb-2">@Model.NhomSP?.TenNSP - @Model.LoaiSP?.TenLSP</span>
                 <h3 class="fw-bold mb-2">@Model.TenSP</h3>
-                <h4 class="fw-bold mb-3" style="color:var(--brand-orange);">@Model.DonGia.ToString("N0") đ / @Model.DonViTinh?.TenDVT</h4>
+                <h4 class="fw-bold mb-3" style="color:var(--brand-orange);">
+                    @giaBan.ToString("N0") đ / @Model.DonViTinh?.TenDVT
+                    @if (phanTram > 0)
+                    {
+                        <span class="fs-6 text-muted fw-normal text-decoration-line-through ms-2">@Model.DonGia.ToString("N0") đ</span>
+                        <span class="badge bg-danger fs-6 ms-1">-@(phanTram)%</span>
+                    }
+                </h4>
                 <p class="text-muted">@Model.MoTaTT</p>
                 <div class="border-top pt-3 mb-4 small">
                     <strong>Thông tin chi tiết:</strong>

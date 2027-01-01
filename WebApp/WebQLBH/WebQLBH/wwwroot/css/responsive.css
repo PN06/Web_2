@@ -16,16 +16,4 @@
     .c-mega-link {
         color: #ffffff;
     }
-
-    .a-sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: -260px;
-        transition: left 0.25s ease;
-    }
-
-        .a-sidebar.mobile-open {
-            left: 0;
-        }
 }

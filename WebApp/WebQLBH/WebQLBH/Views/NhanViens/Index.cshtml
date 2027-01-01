@@ -1,20 +1,17 @@
-@{
-    Layout = "_AdminLayout";
-}
-
 @model IEnumerable<WebQLBH.Models.NhanVien>
 
 @{
     ViewData["Title"] = "Danh Sách Nhân Viên";
 }
 
-<h2>Danh Sách Nhân Viên</h2>
+<h1 class="h4 fw-bold mb-3">Danh Sách Nhân Viên</h1>
 
 <p>
-    <a asp-action="Create">Thêm Mới</a>
+    <a asp-action="Create" class="btn btn-sports">Thêm Mới</a>
 </p>
 
-<table class="table">
+<div class="a-card table-responsive">
+<table class="table table-hover align-middle mb-0">
     <thead>
         <tr>
             <th>@Html.DisplayNameFor(model => model.MaNV)</th>
@@ -42,11 +39,12 @@
                 <td>@Html.DisplayFor(modelItem => item.TenDN)</td>
                 <td>@(item.PhongBan?.TenPB)</td>
                 <td>
-                    @Html.ActionLink("Sửa", "Update", new { id = item.MaNV }) |
-                    @Html.ActionLink("Chi Tiết", "Details", new { id = item.MaNV }) |
-                    @Html.ActionLink("Xóa", "Delete", new { id = item.MaNV })
+                    @Html.ActionLink("Sửa", "Update", new { id = item.MaNV }, new { @class = "btn btn-sm btn-outline-primary" })
+                    @Html.ActionLink("Chi Tiết", "Details", new { id = item.MaNV }, new { @class = "btn btn-sm btn-outline-secondary" })
+                    @Html.ActionLink("Xóa", "Delete", new { id = item.MaNV }, new { @class = "btn btn-sm btn-outline-danger" })
                 </td>
             </tr>
         }
     </tbody>
 </table>
+</div>

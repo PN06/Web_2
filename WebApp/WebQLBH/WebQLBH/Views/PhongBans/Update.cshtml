@@ -4,21 +4,20 @@
     ViewData["Title"] = "Cập Nhật Phòng Ban";
 }
 
-<h2>Cập Nhật Phòng Ban</h2>
+<h1 class="h4 fw-bold mb-3">Cập Nhật Phòng Ban</h1>
 
-<form asp-action="Update" method="post">
+<form asp-action="Update" method="post" class="a-card a-form">
+    <div asp-validation-summary="All" class="text-danger small"></div>
     <input type="hidden" asp-for="MaPB" />
     <div>
-        <label>Mã Phòng Ban: <b>@Model.MaPB</b></label>
+        <label class="form-label small fw-semibold">Mã Phòng Ban: <b>@Model.MaPB</b></label>
     </div>
-    <br />
     <div>
-        <label>Tên Phòng Ban:</label><br />
-        <input asp-for="TenPB" />
+        <label class="form-label small fw-semibold">Tên Phòng Ban:</label>
+        <input class="form-control" asp-for="TenPB" />
     </div>
-    <br />
     <div>
-        <button type="submit">Lưu Thay Đổi</button> |
-        <a asp-action="Index">Quay Lại Danh Sách</a>
+        <button type="submit" class="btn btn-sports">Lưu Thay Đổi</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
     </div>
 </form>

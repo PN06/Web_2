@@ -4,9 +4,9 @@
     ViewData["Title"] = "Chi Tiết Nhân Viên";
 }
 
-<h2>Chi Tiết Nhân Viên</h2>
+<h1 class="h4 fw-bold mb-3">Chi Tiết Nhân Viên</h1>
 
-<div>
+<div class="a-card mb-3">
     <p><b>Mã Nhân Viên:</b> @Model.MaNV</p>
     <p><b>Họ Tên:</b> @Model.HoNV @Model.TenNV</p>
     <p><b>Điện Thoại:</b> @Model.DienThoai</p>
@@ -20,6 +20,6 @@
 </div>
 
 <div>
-    <a asp-action="Update" asp-route-id="@Model.MaNV">Sửa</a> |
-    <a asp-action="Index">Quay Lại Danh Sách</a>
+    <a asp-action="Update" asp-route-id="@Model.MaNV" class="btn btn-sports">Sửa</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
 </div>

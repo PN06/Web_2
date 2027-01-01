@@ -1,12 +1,12 @@
 @model WebQLBH.Models.DonBH
 @{ ViewData["Title"] = "Xóa Đơn Bán Hàng"; }
-<h2>Xóa Đơn Bán Hàng</h2>
-<h3>Bạn có chắc chắn muốn xóa đơn bán hàng này không?</h3>
-<div>
+<h1 class="h4 fw-bold mb-3">Xóa Đơn Bán Hàng</h1>
+<p class="text-danger fw-semibold">Bạn có chắc chắn muốn xóa đơn bán hàng này không?</p>
+<div class="a-card mb-3">
     <p><b>Mã ĐBH:</b> @Model.MaDBH</p>
     <p><b>Khách Hàng:</b> @(Model.KhachHang?.HoKH) @(Model.KhachHang?.TenKH)</p>
 </div>
 <form asp-action="DeleteConfirms" method="post">
     <input type="hidden" name="maDBH" value="@Model.MaDBH" />
-    <button type="submit">Xóa</button> | <a asp-action="Index">Quay Lại Danh Sách</a>
+    <button type="submit" class="btn btn-danger">Xóa</button> <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
 </form>

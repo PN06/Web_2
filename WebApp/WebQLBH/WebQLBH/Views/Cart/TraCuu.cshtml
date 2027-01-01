@@ -1,0 +1,71 @@
+@model WebQLBH.Models.DonBH
+@{
+    ViewData["Title"] = "Tra Cứu Đơn Hàng";
+}
+
+<div class="container py-4" style="max-width: 720px;">
+    <h1 class="h4 fw-bold mb-3"><i class="bi bi-search me-2" style="color: var(--brand-orange);"></i>Tra Cứu Đơn Hàng</h1>
+
+    <form asp-action="TraCuu" method="post" class="bg-white border rounded-3 p-4 mb-4 shadow-sm">
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger py-2 small">@ViewBag.Error</div>
+        }
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="maDon" class="form-label small fw-semibold">Mã đơn hàng</label>
+                <input type="number" id="maDon" name="maDon" min="1" value="@ViewBag.MaDon" class="form-control" required />
+            </div>
+            <div class="col-md-5">
+                <label for="dienThoai" class="form-label small fw-semibold">Số điện thoại đặt hàng</label>
+                <input type="tel" id="dienThoai" name="dienThoai" value="@ViewBag.DienThoai" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn w-100 text-white fw-bold" style="background-color: var(--brand-orange);">Tra cứu</button>
+            </div>
+        </div>
+    </form>
+
+    @if (Model != null)
+    {
+        var chiTiet = Model.CTBHs ?? new List<WebQLBH.Models.CTBH>();
+        <div class="bg-white border rounded-3 p-4 shadow-sm">
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                <div>
+                    <span class="fw-bold">Đơn hàng #@Model.MaDBH</span>
+                    <span class="text-muted small ms-2">Ngày đặt: @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <span class="badge bg-dark px-3 py-2">@Model.TrangThai</span>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.LyDoHuy))
+            {
+                <p class="text-danger small">Lý do hủy: @Model.LyDoHuy</p>
+            }
+            <div class="table-responsive">
+                <table class="table table-sm mb-3">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ct in chiTiet)
+                        {
+                            <tr>
+                                <td>@ct.SanPham?.TenSP</td>
+                                <td class="text-center">@ct.SLB</td>
+                                <td class="text-end">@((ct.SLB * ct.DGB).ToString("N0")) đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-end">
+                <div class="small text-muted">Phí ship: @Model.PhiShip.ToString("N0") đ</div>
+                <div class="fw-bold">Tổng thanh toán: @((chiTiet.Sum(x => x.SLB * x.DGB) + Model.PhiShip).ToString("N0")) đ</div>
+            </div>
+        </div>
+    }
+</div>

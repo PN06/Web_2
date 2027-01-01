@@ -1,12 +1,12 @@
 @model WebQLBH.Models.Quyen
 @{ ViewData["Title"] = "Chi Tiết Quyền"; }
-<h2>Chi Tiết Quyền</h2>
-<div>
+<h1 class="h4 fw-bold mb-3">Chi Tiết Quyền</h1>
+<div class="a-card mb-3">
     <p><b>Mã Quyền:</b> @Model.MaQuyen</p>
     <p><b>Tên Quyền:</b> @Model.TenQuyen</p>
     <p><b>Mô Tả:</b> @Model.MoTa</p>
 </div>
 <div>
-    <a asp-action="Update" asp-route-id="@Model.MaQuyen">Sửa</a> |
-    <a asp-action="Index">Quay Lại Danh Sách</a>
+    <a asp-action="Update" asp-route-id="@Model.MaQuyen" class="btn btn-sports">Sửa</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
 </div>

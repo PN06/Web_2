@@ -8,7 +8,7 @@ namespace WebQLBH.Models
     {
         [Key]
         [Display(Name = "Mã khách hàng")]
-        public byte MaKH { get; set; }
+        public int MaKH { get; set; }
 
         [Required(ErrorMessage = "Họ khách hàng không được để trống")]
         [StringLength(30)]
@@ -35,7 +35,7 @@ namespace WebQLBH.Models
 
         [Required]
         [Display(Name = "Xã/Phường")]
-        public byte MaXP { get; set; }
+        public int MaXP { get; set; }
 
         [Required(ErrorMessage = "Tên đăng nhập không được để trống")]
         [StringLength(50)]

@@ -24,11 +24,11 @@ namespace WebQLBH.Controllers
             ViewBag.MaDV = new SelectList(_context.DonViTinh_DS(), "MaDV", "TenDVT", maDV);
 
             var dsVoucher = _context.Vouchers
-                .Where(v => v.TrangThai)
+                .Where(v => v.TrangThai && v.MaSP != null) // voucher toàn shop tự áp dụng, không cần chọn
                 .Select(v => new
                 {
                     v.MaVoucher,
-                    HienThi = $"{v.MaCode} (-{v.PhanTramGiam}%)"
+                    HienThi = $"{v.MaCode} (-{v.PhanTramGiam}%) - đang gắn SP #{v.MaSP}"
                 })
                 .ToList();
             ViewBag.Vouchers = new SelectList(dsVoucher, "MaVoucher", "HienThi", maVoucher);
@@ -47,9 +47,10 @@ namespace WebQLBH.Controllers
                 }
                 else
                 {
-                    byte maMoi = (byte)(_context.NhomSP_DS().Select(x => x.MaNSP).DefaultIfEmpty((byte)0).Max() + 1);
-                    _context.NhomSP_Them(new NhomSP { MaNSP = maMoi, TenNSP = ten });
-                    model.MaNSP = maMoi;
+                    // Mã do database tự cấp nên phải đọc lại theo tên vừa thêm
+                    _context.NhomSP_Them(new NhomSP { TenNSP = ten });
+                    model.MaNSP = _context.NhomSP_DS()
+                        .First(x => x.TenNSP.Equals(ten, StringComparison.OrdinalIgnoreCase)).MaNSP;
                 }
                 ModelState.Remove("MaNSP");
             }
@@ -65,9 +66,10 @@ namespace WebQLBH.Controllers
                 }
                 else
                 {
-                    byte maMoi = (byte)(_context.LoaiSP_DS().Select(x => x.MaLSP).DefaultIfEmpty((byte)0).Max() + 1);
-                    _context.LoaiSP_Them(new LoaiSP { MaLSP = maMoi, TenLSP = ten, MaNSP = model.MaNSP });
-                    model.MaLSP = maMoi;
+                    // Mã do database tự cấp nên phải đọc lại theo tên vừa thêm
+                    _context.LoaiSP_Them(new LoaiSP { TenLSP = ten, MaNSP = model.MaNSP });
+                    model.MaLSP = _context.LoaiSP_DS()
+                        .First(x => x.TenLSP.Equals(ten, StringComparison.OrdinalIgnoreCase)).MaLSP;
                 }
                 ModelState.Remove("MaLSP");
             }
@@ -83,34 +85,49 @@ namespace WebQLBH.Controllers
                 }
                 else
                 {
-                    byte maMoi = (byte)(_context.DonViTinh_DS().Select(x => x.MaDV).DefaultIfEmpty((byte)0).Max() + 1);
-                    _context.DonViTinh_Them(new DonViTinh { MaDV = maMoi, TenDVT = ten });
-                    model.MaDV = maMoi;
+                    // Mã do database tự cấp nên phải đọc lại theo tên vừa thêm
+                    _context.DonViTinh_Them(new DonViTinh { TenDVT = ten });
+                    model.MaDV = _context.DonViTinh_DS()
+                        .First(x => x.TenDVT.Equals(ten, StringComparison.OrdinalIgnoreCase)).MaDV;
                 }
                 ModelState.Remove("MaDV");
             }
         }
 
+        // Voucher riêng đang gắn với sản phẩm (cũng là giá trị hiện sẵn trên form sửa)
+        private Voucher? VoucherRieng(byte maSP) =>
+            _context.Vouchers.Where(v => v.MaSP == maSP && v.TrangThai)
+                .OrderBy(v => v.MaVoucher)
+                .FirstOrDefault();
+
         private void CapNhatVoucherSanPham(byte maSP, int? maVoucher)
         {
-            // Gỡ sản phẩm này khỏi các voucher riêng cũ (nếu có)
-            var voucherCu = _context.Vouchers.Where(v => v.MaSP == maSP).ToList();
-            foreach (var v in voucherCu)
-            {
-                v.MaSP = null;
-            }
+            var hienTai = VoucherRieng(maSP);
+            if (hienTai?.MaVoucher == maVoucher) return;
 
-            // Nếu người dùng chọn voucher mới thì gắn cho sản phẩm này
-            if (maVoucher.HasValue)
-            {
-                var voucherMoi = _context.Vouchers.Find(maVoucher.Value);
-                if (voucherMoi != null)
-                {
-                    voucherMoi.MaSP = maSP;
-                }
-            }
+            // MaSP = NULL nghĩa là giảm giá TOÀN SHOP, nên gỡ voucher riêng bằng cách tắt nó đi
+            if (hienTai != null) hienTai.TrangThai = false;
+
+            // Voucher toàn shop (MaSP == null) vốn đã áp dụng cho sản phẩm này, không cần gắn
+            var voucherMoi = maVoucher.HasValue ? _context.Vouchers.Find(maVoucher.Value) : null;
+            if (voucherMoi != null && voucherMoi.MaSP != null)
+                voucherMoi.MaSP = maSP;
 
             _context.SaveChanges();
+        }
+
+        // Lưu vào wwwroot/images/sanpham, đúng nơi các trang khách hàng đọc ảnh. Trả về null nếu không phải ảnh.
+        private static string? LuuAnh(IFormFile fAnh)
+        {
+            var duoi = Path.GetExtension(fAnh.FileName).ToLowerInvariant();
+            if (duoi is not (".jpg" or ".jpeg" or ".png" or ".webp" or ".gif")) return null;
+
+            var thuMuc = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "sanpham");
+            Directory.CreateDirectory(thuMuc);
+            var tenFile = Guid.NewGuid().ToString("N") + duoi;
+            using var stream = new FileStream(Path.Combine(thuMuc, tenFile), FileMode.Create);
+            fAnh.CopyTo(stream);
+            return tenFile;
         }
 
         public IActionResult Index()
@@ -162,21 +179,19 @@ namespace WebQLBH.Controllers
 
             XuLyDanhMucMoi(model, TenNSPMoi, TenLSPMoi, TenDVTMoi);
 
+            if (fAnh != null && fAnh.Length > 0)
+            {
+                var tenFile = LuuAnh(fAnh);
+                if (tenFile == null)
+                    ModelState.AddModelError("AnhDD", "Chỉ nhận ảnh .jpg, .jpeg, .png, .webp hoặc .gif.");
+                else
+                    model.AnhDD = tenFile;
+            }
+
             if (ModelState.IsValid)
             {
-                if (fAnh != null && fAnh.Length > 0)
-                {
-                    var fileName = Path.GetFileName(fAnh.FileName);
-                    var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images", fileName);
-                    using (var stream = new FileStream(path, FileMode.Create))
-                    {
-                        fAnh.CopyTo(stream);
-                    }
-                    model.AnhDD = fileName;
-                }
-
-                _context.SanPham_Them(model);
-                CapNhatVoucherSanPham(model.MaSP, MaVoucher);
+                byte maSP = _context.SanPham_Them(model);
+                CapNhatVoucherSanPham(maSP, MaVoucher);
                 return RedirectToAction(nameof(Index));
             }
 
@@ -196,8 +211,7 @@ namespace WebQLBH.Controllers
             var item = _context.SanPham_CT(id);
             if (item == null) return NotFound();
 
-            var voucherHienTai = _context.Vouchers
-                .FirstOrDefault(v => v.MaSP == id && v.TrangThai)?.MaVoucher;
+            var voucherHienTai = VoucherRieng(id)?.MaVoucher;
 
             LoadDropdowns(item.MaNSP, item.MaLSP, item.MaDV, voucherHienTai);
             return View(item);
@@ -215,19 +229,17 @@ namespace WebQLBH.Controllers
 
             XuLyDanhMucMoi(model, TenNSPMoi, TenLSPMoi, TenDVTMoi);
 
+            if (fAnh != null && fAnh.Length > 0)
+            {
+                var tenFile = LuuAnh(fAnh);
+                if (tenFile == null)
+                    ModelState.AddModelError("AnhDD", "Chỉ nhận ảnh .jpg, .jpeg, .png, .webp hoặc .gif.");
+                else
+                    model.AnhDD = tenFile;
+            }
+
             if (ModelState.IsValid)
             {
-                if (fAnh != null && fAnh.Length > 0)
-                {
-                    var fileName = Path.GetFileName(fAnh.FileName);
-                    var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images", fileName);
-                    using (var stream = new FileStream(path, FileMode.Create))
-                    {
-                        fAnh.CopyTo(stream);
-                    }
-                    model.AnhDD = fileName;
-                }
-
                 _context.SanPham_Sua(model);
                 CapNhatVoucherSanPham(model.MaSP, MaVoucher);
                 return RedirectToAction(nameof(Index));

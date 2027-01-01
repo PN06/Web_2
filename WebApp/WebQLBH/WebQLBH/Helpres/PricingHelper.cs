@@ -1,29 +1,38 @@
+using Microsoft.EntityFrameworkCore;
+using WebQLBH.Data;
+using WebQLBH.Models;
+
 namespace WebQLBH.Helpers
 {
     public static class PricingHelper
     {
-        // Danh sách 6 mã Sản Phẩm Mới (không giảm giá)
-        public static readonly byte[] MaSPMoi = { 6, 8, 9, 11, 15, 21 };
+        // Nơi DUY NHẤT tính giá bán: thẻ sản phẩm, chi tiết, giỏ hàng, thanh toán đều gọi vào đây
+        // Mỗi lần tải trang chỉ đọc voucher từ database một lần, các thẻ sản phẩm dùng chung
+        public static List<Voucher> VoucherHieuLuc(AppDbContext db) =>
+            db.VoucherHieuLucTam ??= DocVoucherHieuLuc(db);
 
-        // Danh sách mã Sản Phẩm Nổi Bật (đồng giảm 6% — đang để 4 mã đầu ngoài nhóm Mới)
-        // Nếu muốn đổi mã nào giảm 6%, chỉ cần sửa ở đây là cả Web tự cập nhật
-        public static readonly byte[] MaSPNoiBat = { 1, 2, 3, 4 };
-
-        public const decimal PhanTramGiamNoiBat = 0.06m; // 6%
-
-        public static bool LaSanPhamNoiBat(byte maSP)
+        private static List<Voucher> DocVoucherHieuLuc(AppDbContext db)
         {
-            return MaSPNoiBat.Contains(maSP);
+            var bayGio = DateTime.Now;
+            var homNay = DateTime.Today; // voucher còn hiệu lực đến hết ngày kết thúc
+            return db.Vouchers.AsNoTracking()
+                .Where(v => v.TrangThai && v.NgayBatDau <= bayGio && v.NgayKetThuc >= homNay)
+                .ToList();
         }
 
-        public static decimal TinhGiaSauGiam(byte maSP, decimal donGiaGoc)
-        {
-            if (LaSanPhamNoiBat(maSP))
-            {
-                return Math.Round(donGiaGoc * (1 - PhanTramGiamNoiBat), 0);
-            }
-            return donGiaGoc;
-        }
+        // Ưu tiên voucher riêng của sản phẩm, không có thì lấy voucher toàn shop (MaSP == null)
+        public static int PhanTramGiam(IEnumerable<Voucher> vouchers, byte maSP) =>
+            vouchers.Where(v => v.MaSP == maSP || v.MaSP == null)
+                .OrderByDescending(v => v.MaSP.HasValue)
+                .ThenByDescending(v => v.PhanTramGiam)
+                .Select(v => v.PhanTramGiam)
+                .FirstOrDefault();
+
+        public static decimal GiaSauGiam(decimal donGia, int phanTram) =>
+            Math.Round(donGia * (100 - phanTram) / 100m, 0);
+
+        public static decimal TinhGiaBan(IEnumerable<Voucher> vouchers, byte maSP, decimal donGia) =>
+            GiaSauGiam(donGia, PhanTramGiam(vouchers, maSP));
 
         // Tính phí ship theo tổng đơn giá khi mua
         public static decimal TinhPhiShip(decimal tongTienHang)

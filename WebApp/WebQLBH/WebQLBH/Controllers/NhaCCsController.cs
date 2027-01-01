@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using WebQLBH.Data;
+using WebQLBH.Filters;
 using WebQLBH.Models;
 
 namespace WebQLBH.Controllers
 {
+    [RoleAuthorize("Admin")]
     public class NhaCCsController : Controller
     {
         private readonly AppDbContext _context;

@@ -4,10 +4,10 @@
     ViewData["Title"] = "Xóa Xã Phường";
 }
 
-<h2>Xóa Xã Phường</h2>
+<h1 class="h4 fw-bold mb-3">Xóa Xã Phường</h1>
 
-<h3>Bạn có chắc chắn muốn xóa xã phường này không?</h3>
-<div>
+<p class="text-danger fw-semibold">Bạn có chắc chắn muốn xóa xã phường này không?</p>
+<div class="a-card mb-3">
     <p><b>Mã Xã Phường:</b> @Model.MaXP</p>
     <p><b>Tên Xã Phường:</b> @Model.TenXP</p>
     <p><b>Thuộc Tỉnh:</b> @Model.Tinh?.TenTinh</p>
@@ -15,6 +15,6 @@
 
 <form asp-action="DeleteConfirms" method="post">
     <input type="hidden" name="maXP" value="@Model.MaXP" />
-    <button type="submit">Xóa</button> |
-    <a asp-action="Index">Quay Lại Danh Sách</a>
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
 </form>

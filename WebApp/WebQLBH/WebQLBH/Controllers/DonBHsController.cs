@@ -9,7 +9,15 @@ namespace WebQLBH.Controllers
     public class DonBHsController : Controller
     {
         private readonly AppDbContext _context;
+        private static readonly string[] TrangThaiHopLe =
+            { "Chờ xác nhận", "Đã xác nhận", "Đang giao hàng", "Đã giao thành công" };
+
         public DonBHsController(AppDbContext context) => _context = context;
+
+        private SelectList DsKhachHang(int? maKH = null) =>
+            new(_context.KhachHang_DS()
+                .Select(x => new { x.MaKH, HoTen = $"{x.HoKH} {x.TenKH} - {x.DienThoai}" })
+                .ToList(), "MaKH", "HoTen", maKH);
 
         // Nhân viên và Admin được xem danh sách đơn bán
         public IActionResult Index()
@@ -20,11 +28,11 @@ namespace WebQLBH.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            return View(_context.DonBH_DS());
+            return View(_context.DonBH_DS().OrderByDescending(x => x.MaDBH));
         }
 
         // Nhân viên và Admin được xem chi tiết đơn bán
-        public IActionResult Details(byte id)
+        public IActionResult Details(int id)
         {
             if (!RoleHelper.IsStaffOrAdmin(HttpContext))
             {
@@ -55,12 +63,12 @@ namespace WebQLBH.Controllers
             ViewBag.MaXP = new SelectList(_context.XaPhuong_DS(), "MaXP", "TenXP");
             ViewBag.MaTinh = new SelectList(_context.Tinh_DS(), "MaTinh", "TenTinh");
             ViewBag.MaNV = new SelectList(_context.NhanVien_DS(), "MaNV", "TenNV");
-            ViewBag.MaKH = new SelectList(_context.KhachHang_DS(), "MaKH", "TenKH");
+            ViewBag.MaKH = DsKhachHang();
             return View(new DonBH { NgayDat = DateTime.Now });
         }
 
         [HttpPost]
-        public IActionResult Create(DonBH dbh)
+        public IActionResult Create(DonBH dbh, byte maTinh, string? tenXP)
         {
             if (!RoleHelper.IsAdmin(HttpContext))
             {
@@ -72,20 +80,24 @@ namespace WebQLBH.Controllers
                 return RedirectToAction("Checkout", "Cart");
             }
 
+            if (maTinh == 0 || string.IsNullOrWhiteSpace(tenXP))
+                ModelState.AddModelError("MaXP", "Vui lòng chọn Tỉnh / Thành phố và nhập Xã / Phường.");
+
             if (ModelState.IsValid)
             {
+                dbh.MaXP = _context.XaPhuong_TimHoacThem(tenXP!, maTinh);
                 var maMoi = _context.DonBH_Them(dbh);
                 return RedirectToAction(nameof(Details), new { id = maMoi });
             }
-            ViewBag.MaXP = new SelectList(_context.XaPhuong_DS(), "MaXP", "TenXP", dbh.MaXP);
-            ViewBag.MaTinh = new SelectList(_context.Tinh_DS(), "MaTinh", "TenTinh");
+            ViewBag.MaTinh = new SelectList(_context.Tinh_DS(), "MaTinh", "TenTinh", maTinh);
+            ViewBag.TenXP = tenXP;
             ViewBag.MaNV = new SelectList(_context.NhanVien_DS(), "MaNV", "TenNV", dbh.MaNV);
-            ViewBag.MaKH = new SelectList(_context.KhachHang_DS(), "MaKH", "TenKH", dbh.MaKH);
+            ViewBag.MaKH = DsKhachHang(dbh.MaKH);
             return View(dbh);
         }
 
         // Chỉ Admin mới được sửa đơn bán
-        public IActionResult Update(byte id)
+        public IActionResult Update(int id)
         {
             if (!RoleHelper.IsAdmin(HttpContext))
             {
@@ -97,7 +109,7 @@ namespace WebQLBH.Controllers
             if (dbh == null) return NotFound();
             ViewBag.MaXP = new SelectList(_context.XaPhuong_DS(), "MaXP", "TenXP", dbh.MaXP);
             ViewBag.MaNV = new SelectList(_context.NhanVien_DS(), "MaNV", "TenNV", dbh.MaNV);
-            ViewBag.MaKH = new SelectList(_context.KhachHang_DS(), "MaKH", "TenKH", dbh.MaKH);
+            ViewBag.MaKH = DsKhachHang(dbh.MaKH);
             return View(dbh);
         }
 
@@ -112,17 +124,24 @@ namespace WebQLBH.Controllers
 
             if (ModelState.IsValid)
             {
+                // Form sửa không có trạng thái, lý do hủy và giờ đặt -> giữ nguyên giá trị cũ
+                var cu = _context.DonBH_CT(dbh.MaDBH);
+                if (cu == null) return NotFound();
+                dbh.TrangThai = cu.TrangThai;
+                dbh.LyDoHuy = cu.LyDoHuy;
+                if (dbh.NgayDat.Date == cu.NgayDat.Date) dbh.NgayDat = cu.NgayDat;
+
                 _context.DonBH_Sua(dbh);
                 return RedirectToAction(nameof(Index));
             }
             ViewBag.MaXP = new SelectList(_context.XaPhuong_DS(), "MaXP", "TenXP", dbh.MaXP);
             ViewBag.MaNV = new SelectList(_context.NhanVien_DS(), "MaNV", "TenNV", dbh.MaNV);
-            ViewBag.MaKH = new SelectList(_context.KhachHang_DS(), "MaKH", "TenKH", dbh.MaKH);
+            ViewBag.MaKH = DsKhachHang(dbh.MaKH);
             return View(dbh);
         }
 
         // Chỉ Admin mới được xóa đơn bán
-        public IActionResult Delete(byte id)
+        public IActionResult Delete(int id)
         {
             if (!RoleHelper.IsAdmin(HttpContext))
             {
@@ -135,7 +154,7 @@ namespace WebQLBH.Controllers
         }
 
         [HttpPost]
-        public IActionResult DeleteConfirms(byte maDBH)
+        public IActionResult DeleteConfirms(int maDBH)
         {
             if (!RoleHelper.IsAdmin(HttpContext))
             {
@@ -150,12 +169,18 @@ namespace WebQLBH.Controllers
         // Nhân viên và Admin được duyệt đơn / cập nhật tiến độ
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult CapNhatTrangThai(byte id, string trangThai)
+        public IActionResult CapNhatTrangThai(int id, string trangThai)
         {
             if (!RoleHelper.IsStaffOrAdmin(HttpContext))
             {
                 TempData["ErrorMessage"] = "Bạn không có quyền cập nhật trạng thái đơn hàng!";
                 return RedirectToAction("Login", "Account");
+            }
+
+            if (!TrangThaiHopLe.Contains(trangThai))
+            {
+                TempData["ErrorMessage"] = "Trạng thái đơn hàng không hợp lệ!";
+                return RedirectToAction(nameof(Index));
             }
 
             var don = _context.DonBH_CT(id);

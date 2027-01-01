@@ -1,10 +1,11 @@
 @model WebQLBH.Models.Quyen
 @{ ViewData["Title"] = "Cập Nhật Quyền"; }
-<h2>Cập Nhật Quyền</h2>
-<form asp-action="Update" method="post">
+<h1 class="h4 fw-bold mb-3">Cập Nhật Quyền</h1>
+<form asp-action="Update" method="post" class="a-card a-form">
+    <div asp-validation-summary="All" class="text-danger small"></div>
     <input type="hidden" asp-for="MaQuyen" />
-    <div><label>Mã Quyền: <b>@Model.MaQuyen</b></label></div><br />
-    <div><label>Tên Quyền:</label><br /><input asp-for="TenQuyen" /></div><br />
-    <div><label>Mô Tả:</label><br /><input asp-for="MoTa" /></div><br />
-    <div><button type="submit">Lưu Thay Đổi</button> | <a asp-action="Index">Quay Lại Danh Sách</a></div>
+    <div><label class="form-label small fw-semibold">Mã Quyền: <b>@Model.MaQuyen</b></label></div>
+    <div><label class="form-label small fw-semibold">Tên Quyền:</label><input class="form-control" asp-for="TenQuyen" /></div>
+    <div><label class="form-label small fw-semibold">Mô Tả:</label><input class="form-control" asp-for="MoTa" /></div>
+    <div><button type="submit" class="btn btn-sports">Lưu Thay Đổi</button> <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a></div>
 </form>

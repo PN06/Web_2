@@ -36,16 +36,15 @@ namespace WebQLBH.Controllers
             var dsKhachHang = _context.KhachHang_DS();
             var dsNhanVien = _context.NhanVien_DS();
 
-            decimal tongDoanhThu = 0;
-            var tongTienTungDon = new Dictionary<byte, decimal>();
+            var tongTienTungDon = _context.CTBH
+                .GroupBy(ct => ct.MaDBH)
+                .Select(g => new { MaDBH = g.Key, Tien = g.Sum(ct => ct.SLB * ct.DGB) })
+                .ToDictionary(x => x.MaDBH, x => x.Tien);
 
-            foreach (var don in dsDonBH)
-            {
-                var chiTiet = _context.CTBH_DS(don.MaDBH);
-                decimal tienDon = chiTiet.Sum(ct => ct.SLB * ct.DGB);
-                tongTienTungDon[don.MaDBH] = tienDon;
-                tongDoanhThu += tienDon;
-            }
+            // Chỉ đơn đã giao thành công mới tính vào doanh thu
+            decimal tongDoanhThu = dsDonBH
+                .Where(d => d.TrangThai == "Đã giao thành công")
+                .Sum(d => tongTienTungDon.GetValueOrDefault(d.MaDBH));
 
             ViewBag.TongSanPham = dsSanPham.Count;
             ViewBag.TongDonBan = dsDonBH.Count;

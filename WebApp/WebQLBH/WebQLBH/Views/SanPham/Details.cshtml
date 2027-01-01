@@ -4,9 +4,8 @@
     ViewData["Title"] = "Chi Tiết Sản Phẩm";
 }
 
-<h2>Chi Tiết Sản Phẩm</h2>
-<hr />
-<div>
+<h1 class="h4 fw-bold mb-3">Chi Tiết Sản Phẩm</h1>
+<div class="a-card mb-3">
     <p><b>Mã SP:</b> @Model.MaSP</p>
     <p><b>Tên SP:</b> @Model.TenSP</p>
     <p><b>Đơn Giá:</b> @Model.DonGia.ToString("N0")</p>
@@ -17,8 +16,7 @@
     <p><b>Loại SP:</b> @Model.LoaiSP?.TenLSP</p>
     <p><b>Đơn Vị Tính:</b> @Model.DonViTinh?.TenDVT</p>
 </div>
-<hr />
 <div>
-    @Html.ActionLink("Sửa", "Update", new { id = Model.MaSP }) |
-    <a asp-action="Index">Quay lại danh sách</a>
+    @Html.ActionLink("Sửa", "Update", new { id = Model.MaSP }, new { @class = "btn btn-sm btn-outline-primary" })
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách</a>
 </div>

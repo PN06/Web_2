@@ -4,21 +4,20 @@
     ViewData["Title"] = "Cập Nhật Tỉnh";
 }
 
-<h2>Cập Nhật Tỉnh</h2>
+<h1 class="h4 fw-bold mb-3">Cập Nhật Tỉnh</h1>
 
-<form asp-action="Update" method="post">
+<form asp-action="Update" method="post" class="a-card a-form">
+    <div asp-validation-summary="All" class="text-danger small"></div>
     <input type="hidden" asp-for="MaTinh" />
     <div>
-        <label>Mã Tỉnh: <b>@Model.MaTinh</b></label>
+        <label class="form-label small fw-semibold">Mã Tỉnh: <b>@Model.MaTinh</b></label>
     </div>
-    <br />
     <div>
-        <label>Tên Tỉnh:</label><br />
-        <input asp-for="TenTinh" />
+        <label class="form-label small fw-semibold">Tên Tỉnh:</label>
+        <input class="form-control" asp-for="TenTinh" />
     </div>
-    <br />
     <div>
-        <button type="submit">Lưu Thay Đổi</button> |
-        <a asp-action="Index">Quay Lại Danh Sách</a>
+        <button type="submit" class="btn btn-sports">Lưu Thay Đổi</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
     </div>
 </form>

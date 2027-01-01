@@ -1,6 +1,5 @@
 @model List<WebQLBH.Models.SanPham>
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = ViewBag.TieuDe ?? "Cửa Hàng Sản Phẩm";
     var dsNhom = ViewBag.DanhSachNhom as List<WebQLBH.Models.NhomSP> ?? new List<WebQLBH.Models.NhomSP>();
     byte? nhomDangChon = ViewBag.NhomDangChon;

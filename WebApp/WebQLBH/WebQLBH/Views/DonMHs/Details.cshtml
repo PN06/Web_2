@@ -1,23 +1,22 @@
 @model WebQLBH.Models.DonMH
 @{ ViewData["Title"] = "Chi Tiết Đơn Mua Hàng"; }
-<h2>Chi Tiết Đơn Mua Hàng #@Model.MaDMH</h2>
-<div>
+<h1 class="h4 fw-bold mb-3">Chi Tiết Đơn Mua Hàng #@Model.MaDMH</h1>
+<div class="a-card mb-3">
     <p><b>Ngày Đặt:</b> @Model.NgayDat.ToString("dd/MM/yyyy")</p>
     <p><b>Ngày Giao:</b> @Model.NgayGiao?.ToString("dd/MM/yyyy")</p>
     <p><b>Nhân Viên:</b> @Model.NhanVien?.HoNV @Model.NhanVien?.TenNV</p>
     <p><b>Nhà Cung Cấp:</b> @Model.NhaCC?.TenNCC</p>
 </div>
-<hr />
-<h4>Thêm Sản Phẩm Vào Đơn Mua</h4>
-<form asp-controller="CTMHs" asp-action="Create" method="post">
+<h2 class="h6 fw-bold mb-2">Thêm Sản Phẩm Vào Đơn Mua</h2>
+<form asp-controller="CTMHs" asp-action="Create" method="post" class="a-card d-flex flex-wrap align-items-center gap-2 mb-3">
     <input type="hidden" name="MaDMH" value="@Model.MaDMH" />
-    Sản phẩm: <select name="MaSP" asp-items="ViewBag.MaSP"></select>
-    Số lượng: <input type="number" name="SLM" value="1" min="1" style="width:70px" />
-    Đơn giá mua: <input type="number" name="DGM" value="0" min="0" style="width:110px" />
-    <button type="submit">Thêm</button>
+    Sản phẩm: <select class="form-select form-select-sm w-auto" name="MaSP" asp-items="ViewBag.MaSP"></select>
+    Số lượng: <input class="form-control form-control-sm" type="number" name="SLM" value="1" min="1" style="width:120px" />
+    Đơn giá mua: <input class="form-control form-control-sm" type="number" name="DGM" value="0" min="0" style="width:120px" />
+    <button type="submit" class="btn btn-sm btn-sports">Thêm</button>
 </form>
-<br />
-<table class="table">
+<div class="a-card table-responsive">
+<table class="table table-hover align-middle mb-0">
     <thead>
         <tr>
             <th>Sản Phẩm</th>
@@ -41,7 +40,7 @@
                         <form asp-controller="CTMHs" asp-action="DeleteConfirms" method="post" style="display:inline">
                             <input type="hidden" name="maDMH" value="@ct.MaDMH" />
                             <input type="hidden" name="maSP" value="@ct.MaSP" />
-                            <button type="submit">Xóa</button>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
                         </form>
                     </td>
                 </tr>
@@ -49,7 +48,8 @@
         }
     </tbody>
 </table>
+</div>
 <div>
-    <a asp-action="Update" asp-route-id="@Model.MaDMH">Sửa Đơn</a> |
-    <a asp-action="Index">Quay Lại Danh Sách</a>
+    <a asp-action="Update" asp-route-id="@Model.MaDMH" class="btn btn-sports">Sửa Đơn</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
 </div>

@@ -2,3 +2,6 @@ cd /d "D:\TKLT_Web2\WebApp\WebQLBH\WebQLBH"
 
 dotnet add package Microsoft.EntityFrameworkCore.SqlServer
 dotnet add package Microsoft.EntityFrameworkCore.Tools
+
+Database: chay Data/PTUDWEB_NhuPhamNguyenNgoc_66132585_DB.sql (neu chua co database), sau do chay Data/CapNhat_2027_01.sql
+Moi lan lay code moi ve thi chay lai Data/CapNhat_2027_01.sql (chay nhieu lan khong sao). Nen sao luu database truoc.

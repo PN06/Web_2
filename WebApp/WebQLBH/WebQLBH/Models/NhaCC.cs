@@ -30,7 +30,7 @@ namespace WebQLBH.Models
 
         [Required]
         [Display(Name = "Xã/Phường")]
-        public byte MaXP { get; set; }
+        public int MaXP { get; set; }
 
         [ForeignKey("MaXP")]
         public virtual XaPhuong? XaPhuong { get; set; }

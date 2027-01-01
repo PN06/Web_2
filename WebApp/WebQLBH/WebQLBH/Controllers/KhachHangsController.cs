@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using WebQLBH.Data;
+using WebQLBH.Filters;
 using WebQLBH.Models;
 
 namespace WebQLBH.Controllers
 {
+    [RequireAdminOrStaff]
     public class KhachHangsController : Controller
     {
         private readonly AppDbContext _context;
@@ -12,7 +14,7 @@ namespace WebQLBH.Controllers
 
         public IActionResult Index() => View(_context.KhachHang_DS());
 
-        public IActionResult Details(byte id)
+        public IActionResult Details(int id)
         {
             var kh = _context.KhachHang_CT(id);
             return kh == null ? NotFound() : View(kh);
@@ -36,7 +38,7 @@ namespace WebQLBH.Controllers
             return View(kh);
         }
 
-        public IActionResult Update(byte id)
+        public IActionResult Update(int id)
         {
             var kh = _context.KhachHang_CT(id);
             if (kh == null) return NotFound();
@@ -47,6 +49,7 @@ namespace WebQLBH.Controllers
         [HttpPost]
         public IActionResult Update(KhachHang kh)
         {
+            ModelState.Remove("MatKhau"); // bỏ trống = giữ mật khẩu cũ
             if (ModelState.IsValid)
             {
                 _context.KhachHang_Sua(kh);
@@ -56,14 +59,14 @@ namespace WebQLBH.Controllers
             return View(kh);
         }
 
-        public IActionResult Delete(byte id)
+        public IActionResult Delete(int id)
         {
             var kh = _context.KhachHang_CT(id);
             return kh == null ? NotFound() : View(kh);
         }
 
         [HttpPost]
-        public IActionResult DeleteConfirms(byte maKH)
+        public IActionResult DeleteConfirms(int maKH)
         {
             _context.KhachHang_Xoa(maKH);
             return RedirectToAction(nameof(Index));
