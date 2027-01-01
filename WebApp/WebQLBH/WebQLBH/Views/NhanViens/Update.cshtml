@@ -1,0 +1,60 @@
+@model WebQLBH.Models.NhanVien
+
+@{
+    ViewData["Title"] = "Cập Nhật Nhân Viên";
+}
+
+<h2>Cập Nhật Nhân Viên</h2>
+
+<form asp-action="Update" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="MaNV" />
+    <input type="hidden" asp-for="AnhNV" />
+    <div>
+        <label>Mã Nhân Viên: <b>@Model.MaNV</b></label>
+    </div>
+    <br />
+    <div>
+        <label>Họ Nhân Viên:</label><br />
+        <input asp-for="HoNV" />
+    </div>
+    <br />
+    <div>
+        <label>Tên Nhân Viên:</label><br />
+        <input asp-for="TenNV" />
+    </div>
+    <br />
+    <div>
+        <label>Điện Thoại:</label><br />
+        <input asp-for="DienThoai" />
+    </div>
+    <br />
+    <div>
+        <label>Email:</label><br />
+        <input asp-for="Email" />
+    </div>
+    <br />
+    <div>
+        <label>Tên Đăng Nhập:</label><br />
+        <input asp-for="TenDN" />
+    </div>
+    <br />
+    <div>
+        <label>Mật Khẩu:</label><br />
+        <input asp-for="MatKhau" />
+    </div>
+    <br />
+    <div>
+        <label>Phòng Ban:</label><br />
+        <select asp-for="MaPB" asp-items="ViewBag.MaPB"></select>
+    </div>
+    <br />
+    <div>
+        <label>Đổi Ảnh Mới:</label><br />
+        <input type="file" name="fileAnh" />
+    </div>
+    <br />
+    <div>
+        <button type="submit">Lưu Thay Đổi</button> |
+        <a asp-action="Index">Quay Lại Danh Sách</a>
+    </div>
+</form>

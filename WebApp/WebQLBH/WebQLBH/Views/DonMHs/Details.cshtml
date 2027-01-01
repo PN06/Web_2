@@ -1,0 +1,55 @@
+@model WebQLBH.Models.DonMH
+@{ ViewData["Title"] = "Chi Tiết Đơn Mua Hàng"; }
+<h2>Chi Tiết Đơn Mua Hàng #@Model.MaDMH</h2>
+<div>
+    <p><b>Ngày Đặt:</b> @Model.NgayDat.ToString("dd/MM/yyyy")</p>
+    <p><b>Ngày Giao:</b> @Model.NgayGiao?.ToString("dd/MM/yyyy")</p>
+    <p><b>Nhân Viên:</b> @Model.NhanVien?.HoNV @Model.NhanVien?.TenNV</p>
+    <p><b>Nhà Cung Cấp:</b> @Model.NhaCC?.TenNCC</p>
+</div>
+<hr />
+<h4>Thêm Sản Phẩm Vào Đơn Mua</h4>
+<form asp-controller="CTMHs" asp-action="Create" method="post">
+    <input type="hidden" name="MaDMH" value="@Model.MaDMH" />
+    Sản phẩm: <select name="MaSP" asp-items="ViewBag.MaSP"></select>
+    Số lượng: <input type="number" name="SLM" value="1" min="1" style="width:70px" />
+    Đơn giá mua: <input type="number" name="DGM" value="0" min="0" style="width:110px" />
+    <button type="submit">Thêm</button>
+</form>
+<br />
+<table class="table">
+    <thead>
+        <tr>
+            <th>Sản Phẩm</th>
+            <th>Số Lượng Mua</th>
+            <th>Đơn Giá Mua</th>
+            <th>Thành Tiền</th>
+            <th>Thao Tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.CTMHs != null)
+        {
+            foreach (var ct in Model.CTMHs)
+            {
+                <tr>
+                    <td>@(ct.SanPham?.TenSP ?? ct.MaSP.ToString())</td>
+                    <td>@ct.SLM</td>
+                    <td>@ct.DGM.ToString("N0")</td>
+                    <td>@((ct.SLM * ct.DGM).ToString("N0"))</td>
+                    <td>
+                        <form asp-controller="CTMHs" asp-action="DeleteConfirms" method="post" style="display:inline">
+                            <input type="hidden" name="maDMH" value="@ct.MaDMH" />
+                            <input type="hidden" name="maSP" value="@ct.MaSP" />
+                            <button type="submit">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+<div>
+    <a asp-action="Update" asp-route-id="@Model.MaDMH">Sửa Đơn</a> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</div>

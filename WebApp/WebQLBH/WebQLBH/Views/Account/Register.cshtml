@@ -1,0 +1,85 @@
+@model WebQLBH.Models.KhachHang
+@{
+    Layout = null;
+    var dsXP = ViewBag.DsXaPhuong as List<WebQLBH.Models.XaPhuong> ?? new List<WebQLBH.Models.XaPhuong>();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng Ký Tài Khoản - SMASHPRO</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/variables.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="login-page-wrap">
+        <div class="login-card" style="max-width: 540px;">
+            <div class="text-center mb-3">
+                <h4 class="fw-bold mb-1">ĐĂNG KÝ KHÁCH HÀNG <span style="color:var(--brand-orange)">SMASHPRO</span></h4>
+                <p class="text-muted small mb-0">Tạo tài khoản mua sắm dụng cụ cầu lông chính hãng</p>
+            </div>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger py-2 small">@ViewBag.Error</div>
+            }
+
+            <form asp-controller="Account" asp-action="Register" method="post">
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Họ &amp; tên đệm *</label>
+                        <input asp-for="HoKH" class="form-control" placeholder="VD: Nguyễn Ngọc" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Tên *</label>
+                        <input asp-for="TenKH" class="form-control" placeholder="VD: Nhu" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Số điện thoại</label>
+                        <input asp-for="DienThoai" class="form-control" placeholder="VD: 0905123456" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Email</label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="VD: hung@gmail.com" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Xã / Phường *</label>
+                        <input type="text" name="tenXP" list="goiYXaPhuong" value="@ViewBag.TenXP" class="form-control" placeholder="Nhập tên Xã / Phường..." required />
+                        <datalist id="goiYXaPhuong">
+                            @foreach (var xp in dsXP)
+                            {
+                                <option value="@xp.TenXP"></option>
+                            }
+                        </datalist>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Địa chỉ chi tiết</label>
+                        <input asp-for="DiaChi" class="form-control" placeholder="Số nhà, tên đường..." />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Tên đăng nhập *</label>
+                        <input asp-for="TenDN" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Mật khẩu *</label>
+                        <input asp-for="MatKhau" type="password" class="form-control" required />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn w-100 fw-bold text-white py-2 mt-4" style="background-color: var(--brand-orange);">
+                    TẠO TÀI KHOẢN KHÁCH HÀNG
+                </button>
+            </form>
+
+            <div class="text-center mt-3 small">
+                Đã có tài khoản? <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" class="fw-bold text-decoration-none" style="color:var(--brand-orange)">Đăng nhập</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

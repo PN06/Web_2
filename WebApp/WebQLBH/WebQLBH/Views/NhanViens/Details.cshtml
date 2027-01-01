@@ -1,0 +1,25 @@
+@model WebQLBH.Models.NhanVien
+
+@{
+    ViewData["Title"] = "Chi Tiết Nhân Viên";
+}
+
+<h2>Chi Tiết Nhân Viên</h2>
+
+<div>
+    <p><b>Mã Nhân Viên:</b> @Model.MaNV</p>
+    <p><b>Họ Tên:</b> @Model.HoNV @Model.TenNV</p>
+    <p><b>Điện Thoại:</b> @Model.DienThoai</p>
+    <p><b>Email:</b> @Model.Email</p>
+    <p><b>Tên Đăng Nhập:</b> @Model.TenDN</p>
+    <p><b>Phòng Ban:</b> @Model.PhongBan?.TenPB</p>
+    @if (!string.IsNullOrEmpty(Model.AnhNV))
+    {
+        <p><b>Ảnh Đại Diện:</b><br /><img src="~/images/nhanvien/@Model.AnhNV" width="120" /></p>
+    }
+</div>
+
+<div>
+    <a asp-action="Update" asp-route-id="@Model.MaNV">Sửa</a> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</div>

@@ -1,0 +1,21 @@
+@model WebQLBH.Models.LoaiSP
+
+@{
+    ViewData["Title"] = "Xóa Loại Sản Phẩm";
+}
+
+<h2>Xóa Loại Sản Phẩm</h2>
+
+<h3>Bạn có chắc chắn muốn xóa mục này không?</h3>
+
+<div>
+    <p><b>Mã Loại Sản Phẩm:</b> @Model.MaLSP</p>
+    <p><b>Tên Loại Sản Phẩm:</b> @Model.TenLSP</p>
+    <p><b>Tên Nhóm Sản Phẩm:</b> @Model.NhomSP?.TenNSP</p>
+</div>
+
+<form asp-action="DeleteConfirms" method="post">
+    <input type="hidden" name="maLSP" value="@Model.MaLSP" />
+    <button type="submit">Xóa</button> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</form>

@@ -1,0 +1,19 @@
+@model WebQLBH.Models.PhongBan
+
+@{
+    ViewData["Title"] = "Xóa Phòng Ban";
+}
+
+<h2>Xóa Phòng Ban</h2>
+
+<h3>Bạn có chắc chắn muốn xóa phòng ban này không?</h3>
+<div>
+    <p><b>Mã Phòng Ban:</b> @Model.MaPB</p>
+    <p><b>Tên Phòng Ban:</b> @Model.TenPB</p>
+</div>
+
+<form asp-action="DeleteConfirms" method="post">
+    <input type="hidden" name="maPB" value="@Model.MaPB" />
+    <button type="submit">Xóa</button> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</form>

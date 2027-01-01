@@ -1,0 +1,43 @@
+@model IEnumerable<WebQLBH.Models.NhomSP>
+
+@{
+    ViewData["Title"] = "Danh Sách Nhóm Sản Phẩm";
+}
+
+<h2>Danh Sách Nhóm Sản Phẩm</h2>
+
+<p>
+    <a asp-action="Create">Thêm Mới</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.MaNSP)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TenNSP)
+            </th>
+            <th>Thao Tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.MaNSP)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.TenNSP)
+                </td>
+                <td>
+                    @Html.ActionLink("Sửa", "Update", new { id = item.MaNSP }) |
+                    @Html.ActionLink("Chi Tiết", "Details", new { id = item.MaNSP }) |
+                    @Html.ActionLink("Xóa", "Delete", new { id = item.MaNSP })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

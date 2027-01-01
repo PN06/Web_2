@@ -1,0 +1,12 @@
+@model WebQLBH.Models.NhaCC
+@{ ViewData["Title"] = "Xóa Nhà Cung Cấp"; }
+<h2>Xóa Nhà Cung Cấp</h2>
+<h3>Bạn có chắc chắn muốn xóa nhà cung cấp này không?</h3>
+<div>
+    <p><b>Mã NCC:</b> @Model.MaNCC</p>
+    <p><b>Tên Nhà Cung Cấp:</b> @Model.TenNCC</p>
+</div>
+<form asp-action="DeleteConfirms" method="post">
+    <input type="hidden" name="maNCC" value="@Model.MaNCC" />
+    <button type="submit">Xóa</button> | <a asp-action="Index">Quay Lại Danh Sách</a>
+</form>

@@ -1,0 +1,29 @@
+@model IEnumerable<WebQLBH.Models.Quyen>
+@{ ViewData["Title"] = "Danh Sách Quyền"; }
+<h2>Danh Sách Quyền</h2>
+<p><a asp-action="Create">Thêm Mới</a></p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(m => m.MaQuyen)</th>
+            <th>@Html.DisplayNameFor(m => m.TenQuyen)</th>
+            <th>@Html.DisplayNameFor(m => m.MoTa)</th>
+            <th>Thao Tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MaQuyen</td>
+                <td>@item.TenQuyen</td>
+                <td>@item.MoTa</td>
+                <td>
+                    @Html.ActionLink("Sửa", "Update", new { id = item.MaQuyen }) |
+                    @Html.ActionLink("Chi Tiết", "Details", new { id = item.MaQuyen }) |
+                    @Html.ActionLink("Xóa", "Delete", new { id = item.MaQuyen })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

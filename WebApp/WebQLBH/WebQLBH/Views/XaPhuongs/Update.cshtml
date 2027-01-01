@@ -1,0 +1,29 @@
+@model WebQLBH.Models.XaPhuong
+
+@{
+    ViewData["Title"] = "Cập Nhật Xã Phường";
+}
+
+<h2>Cập Nhật Xã Phường</h2>
+
+<form asp-action="Update" method="post">
+    <input type="hidden" asp-for="MaXP" />
+    <div>
+        <label>Mã Xã Phường: <b>@Model.MaXP</b></label>
+    </div>
+    <br />
+    <div>
+        <label>Tên Xã Phường:</label><br />
+        <input asp-for="TenXP" />
+    </div>
+    <br />
+    <div>
+        <label>Tỉnh / Thành Phố:</label><br />
+        <select asp-for="MaTinh" asp-items="ViewBag.MaTinh"></select>
+    </div>
+    <br />
+    <div>
+        <button type="submit">Lưu Thay Đổi</button> |
+        <a asp-action="Index">Quay Lại Danh Sách</a>
+    </div>
+</form>

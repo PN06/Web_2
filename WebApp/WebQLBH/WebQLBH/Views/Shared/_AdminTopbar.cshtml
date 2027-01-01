@@ -1,0 +1,44 @@
+@{
+    var hoTenNV = Context.Session.GetString("HoTenNV") ?? "Chưa đăng nhập";
+    var vaiTro = Context.Session.GetString("VaiTro") ?? "Nhân viên";
+    var isAdmin = Context.Session.GetString("IsAdmin") == "true";
+}
+
+<header class="a-topbar">
+    <div class="d-flex align-items-center gap-3">
+        <button type="button" class="a-toggle-btn" id="btnToggleSidebar" title="Thu gọn / Mở rộng menu">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <nav aria-label="breadcrumb" class="d-none d-sm-block">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item">
+                    <a asp-controller="Admin" asp-action="Index" class="text-decoration-none text-muted">Quản trị</a>
+                </li>
+                <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">@ViewData["Title"]</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-dark d-none d-md-inline-flex align-items-center gap-1">
+            <i class="bi bi-shop"></i>
+            <span>Xem Website</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 border-start ps-3">
+            <div class="rounded-circle text-white d-flex align-items-center justify-content-center"
+                 style="width:36px;height:36px;background-color:@(isAdmin ? "#F47B20" : "#171717");">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <div class="small lh-sm d-none d-md-block">
+                <div class="fw-bold">@hoTenNV</div>
+                <div class="text-muted" style="font-size:0.75rem;">@vaiTro</div>
+            </div>
+        </div>
+
+        <a asp-controller="Admin" asp-action="Logout" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" title="Đăng xuất khỏi hệ thống">
+            <i class="bi bi-box-arrow-right"></i>
+            <span class="d-none d-sm-inline">Đăng xuất</span>
+        </a>
+    </div>
+</header>

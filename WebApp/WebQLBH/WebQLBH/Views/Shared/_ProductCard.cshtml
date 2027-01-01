@@ -1,0 +1,135 @@
+@model WebQLBH.Models.SanPham
+@inject WebQLBH.Data.AppDbContext DbContext
+@{
+    var userRole = Context.Session.GetString("UserRole");
+    bool isInternal = userRole == "Admin" || userRole == "Staff";
+
+    var now = DateTime.Now;
+    // Ưu tiên voucher áp dụng riêng cho sản phẩm này, nếu không có thì lấy voucher áp dụng tất cả (MaSP == null)
+    var voucher = DbContext.Vouchers
+        .Where(v => v.TrangThai
+                 && v.NgayBatDau <= now
+                 && v.NgayKetThuc >= now
+                 && (v.MaSP == Model.MaSP || v.MaSP == null))
+        .OrderByDescending(v => v.MaSP.HasValue)
+        .ThenByDescending(v => v.PhanTramGiam)
+        .FirstOrDefault();
+
+    bool coGiamGia = voucher != null && voucher.PhanTramGiam > 0;
+    int phanTram = coGiamGia ? voucher!.PhanTramGiam : 0;
+
+    decimal giaGoc = Model.DonGia;
+    decimal giaGiam = coGiamGia ? Math.Round(giaGoc * (100 - phanTram) / 100m, 0) : giaGoc;
+    string tenNhom = Model.NhomSP?.TenNSP ?? "Sản phẩm";
+}
+
+<div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden product-card">
+    <!-- Ảnh sản phẩm + badge giảm giá (bấm vào xem chi tiết) -->
+    <a asp-controller="Shop" asp-action="Details" asp-route-id="@Model.MaSP"
+       class="position-relative d-block text-decoration-none bg-light"
+       style="height: 210px; overflow: hidden;">
+        @if (coGiamGia)
+        {
+            <span class="badge bg-danger position-absolute top-0 start-0 m-2 px-2 py-1" style="font-size: 0.75rem; z-index: 2;">
+                -@phanTram%
+            </span>
+        }
+        <img src="/images/sanpham/@Model.AnhDD"
+             alt="@Model.TenSP"
+             class="w-100 h-100 object-fit-cover"
+             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none'); this.nextElementSibling.classList.add('d-flex');" />
+        <div class="w-100 h-100 d-none align-items-center justify-content-center text-secondary fw-semibold fs-4"
+             style="background-color: #d6d6d6; letter-spacing: 1px;">
+            SMASHPRO
+        </div>
+    </a>
+
+    <!-- Nội dung thẻ -->
+    <div class="card-body d-flex flex-column p-3">
+        <!-- Nhóm SP -->
+        <div class="text-muted small mb-1">@tenNhom</div>
+
+        <!-- Tên SP (bấm vào xem chi tiết) -->
+        <h6 class="fw-bold mb-2">
+            <a asp-controller="Shop" asp-action="Details" asp-route-id="@Model.MaSP"
+               class="text-dark text-decoration-none text-truncate d-block"
+               title="@Model.TenSP">
+                @Model.TenSP
+            </a>
+        </h6>
+
+        <!-- Giá tiền -->
+        <div class="mb-2 mt-auto">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="fw-bold fs-6" style="color: var(--brand-orange);">
+                    @giaGiam.ToString("N0") đ
+                </span>
+                @if (coGiamGia)
+                {
+                    <span class="badge bg-danger" style="font-size: 0.7rem;">-@phanTram%</span>
+                }
+            </div>
+            @if (coGiamGia)
+            {
+                <div class="text-muted text-decoration-line-through small">
+                    @giaGoc.ToString("N0") đ
+                </div>
+            }
+        </div>
+
+        <!-- Form chọn số lượng + 2 nút Thêm giỏ / Đặt mua ngay -->
+        <form asp-controller="Cart" asp-action="Add" method="get"
+              class="mt-1 js-add-to-cart-form"
+              data-is-internal="@(isInternal ? "true" : "false")">
+            <input type="hidden" name="id" value="@Model.MaSP" />
+
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small fw-semibold text-dark">Số lượng:</span>
+                <div class="input-group input-group-sm" style="width: 100px;">
+                    <button type="button" class="btn btn-outline-secondary px-2 js-qty-minus">-</button>
+                    <input type="number" name="quantity" value="1" min="1" max="99"
+                           class="form-control text-center fw-semibold px-1 js-qty-input" />
+                    <button type="button" class="btn btn-outline-secondary px-2 js-qty-plus">+</button>
+                </div>
+            </div>
+
+            @if (isInternal)
+            {
+                <div class="d-flex gap-2">
+                    <button type="button"
+                            onclick="const w = this.closest('.js-add-to-cart-form').querySelector('.js-admin-warning'); w.classList.remove('d-none'); clearTimeout(w._t); w._t = setTimeout(() => w.classList.add('d-none'), 3500);"
+                            class="btn btn-sm btn-outline-warning text-dark fw-semibold flex-fill text-nowrap">
+                        <i class="bi bi-cart-plus me-1"></i>Thêm giỏ
+                    </button>
+                    <button type="button"
+                            onclick="const w = this.closest('.js-add-to-cart-form').querySelector('.js-admin-warning'); w.classList.remove('d-none'); clearTimeout(w._t); w._t = setTimeout(() => w.classList.add('d-none'), 3500);"
+                            class="btn btn-sm text-white fw-semibold flex-fill text-nowrap"
+                            style="background-color: var(--brand-orange);">
+                        <i class="bi bi-bag-check me-1"></i>Đặt mua ngay
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex gap-2">
+                    <button type="submit"
+                            class="btn btn-sm btn-outline-warning text-dark fw-semibold flex-fill text-nowrap">
+                        <i class="bi bi-cart-plus me-1"></i>Thêm giỏ
+                    </button>
+                    <button type="submit"
+                            data-redirect="true"
+                            formaction="@Url.Action("Add", "Cart", new { id = Model.MaSP, redirectToCart = true })"
+                            class="btn btn-sm text-white fw-semibold flex-fill text-nowrap"
+                            style="background-color: var(--brand-orange);">
+                        <i class="bi bi-bag-check me-1"></i>Đặt mua ngay
+                    </button>
+                </div>
+            }
+
+            <!-- Dòng cảnh báo hiện ngay bên dưới khi tài khoản Admin/Nhân viên bấm -->
+            <div class="js-admin-warning text-danger small fw-semibold mt-2 d-none">
+                <i class="bi bi-exclamation-circle me-1"></i>Đây là tài khoản quản trị, không thể thêm hoặc mua hàng!
+            </div>
+        </form>
+    </div>
+</div>

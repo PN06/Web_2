@@ -1,0 +1,227 @@
+﻿@inject WebQLBH.Data.AppDbContext DbContext
+@{
+    ViewData["Title"] = "Trang Chủ";
+    var userRole = Context.Session.GetString("UserRole");
+    bool isInternal = userRole == "Admin" || userRole == "Staff";
+
+    var danhSachSanPham = DbContext.SanPham_DS().Where(x => x.TrangThai).ToList();
+
+    var maSPMoi = new byte[] { 6, 8, 9, 11, 15, 21 };
+    var sanPhamMoi = danhSachSanPham
+        .Where(x => maSPMoi.Contains(x.MaSP))
+        .OrderBy(x => Array.IndexOf(maSPMoi, x.MaSP))
+        .ToList();
+
+    var sanPhamNoiBat = danhSachSanPham
+        .Where(x => !maSPMoi.Contains(x.MaSP))
+        .Take(4)
+        .ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-card.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<div class="container pb-4">
+    <!-- 1. HERO BANNER + 4 BANNER CHẠY VÒNG (Hiển thị trên cả Laptop, iPad & Điện thoại) -->
+    <section class="hero-banner mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7 text-center text-lg-start">
+                <span class="hero-tag">BỘ SƯU TẬP CẦU LÔNG 2026</span>
+                <h1 class="hero-title">Bứt Phá Mọi Cú Đập Cầu Cùng <span>SMASHPRO</span></h1>
+                <p class="hero-desc">
+                    Hệ thống phân phối vợt cầu lông, giày thi đấu, quần áo và dịch vụ căng cước chuẩn quốc tế. Cam kết hàng chính hãng 100% từ Yonex, Li-Ning, Victor.
+                </p>
+                <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-2 gap-sm-3">
+                    <a asp-controller="Shop" asp-action="Index" class="hero-cta-primary">
+                        <span>Khám phá sản phẩm</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                    @if (isInternal)
+                    {
+                        <button type="button" class="hero-cta-secondary border-0"
+                                onclick="const w = document.getElementById('heroAdminWarn'); w.classList.remove('d-none'); clearTimeout(w._t); w._t = setTimeout(() => w.classList.add('d-none'), 3500);">
+                            <i class="bi bi-bag-check"></i>
+                            <span>Giỏ hàng &amp; Đặt mua</span>
+                        </button>
+                    }
+                    else
+                    {
+                        <a asp-controller="Cart" asp-action="Index" class="hero-cta-secondary">
+                            <i class="bi bi-bag-check"></i>
+                            <span>Giỏ hàng &amp; Đặt mua</span>
+                        </a>
+                    }
+                </div>
+                @if (isInternal)
+                {
+                    <div id="heroAdminWarn" class="text-danger small fw-semibold mt-2 d-none">
+                        <i class="bi bi-exclamation-circle me-1"></i>Đây là tài khoản quản trị, không thể xem giỏ hàng hoặc đặt mua!
+                    </div>
+                }
+            </div>
+
+            <!-- 4 Banner tự động chạy vòng từ phải sang trái -->
+            <div class="col-lg-5 d-flex justify-content-center">
+                <div id="heroBrandCarousel"
+                     class="carousel slide w-100"
+                     data-bs-ride="carousel"
+                     data-bs-interval="3000"
+                     data-bs-pause="hover"
+                     style="max-width: 400px;">
+
+                    <div class="carousel-indicators mb-2">
+                        <button type="button" data-bs-target="#heroBrandCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                        <button type="button" data-bs-target="#heroBrandCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                        <button type="button" data-bs-target="#heroBrandCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                        <button type="button" data-bs-target="#heroBrandCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+                    </div>
+
+                    <div class="carousel-inner rounded-4">
+                        <!-- Slide 1 -->
+                        <div class="carousel-item active">
+                            <div class="hero-slide-card">
+                                <i class="bi bi-trophy-fill" style="font-size: 4.5rem; color: var(--brand-orange);"></i>
+                                <div class="fw-bold fs-5 mt-2">CHUẨN THI ĐẤU CHUYÊN NGHIỆP</div>
+                                <div class="small text-secondary mt-1">Tư vấn chọn vợt theo lối đánh &amp; lực cổ tay</div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 2: YONEX -->
+                        <div class="carousel-item">
+                            <a asp-controller="Shop" asp-action="Index" asp-route-keyword="Yonex" class="hero-slide-card text-decoration-none text-white">
+                                <span class="badge bg-warning text-dark fw-bold mb-2">THƯƠNG HIỆU ĐỒNG HÀNH</span>
+                                <div class="fw-bold display-5" style="color: var(--brand-orange); letter-spacing: 3px;">YONEX</div>
+                                <div class="small text-secondary mt-2">Astrox &bull; Arcsaber &bull; Nanoflare &bull; 65Z3</div>
+                            </a>
+                        </div>
+
+                        <!-- Slide 3: LI-NING -->
+                        <div class="carousel-item">
+                            <a asp-controller="Shop" asp-action="Index" asp-route-keyword="Lining" class="hero-slide-card text-decoration-none text-white">
+                                <span class="badge bg-warning text-dark fw-bold mb-2">THƯƠNG HIỆU ĐỒNG HÀNH</span>
+                                <div class="fw-bold display-5" style="color: var(--brand-orange); letter-spacing: 3px;">LI-NING</div>
+                                <div class="small text-secondary mt-2">Axforce &bull; Calibar &bull; Tectonic &bull; Saga Lite</div>
+                            </a>
+                        </div>
+
+                        <!-- Slide 4: VICTOR -->
+                        <div class="carousel-item">
+                            <a asp-controller="Shop" asp-action="Index" asp-route-keyword="Victor" class="hero-slide-card text-decoration-none text-white">
+                                <span class="badge bg-warning text-dark fw-bold mb-2">THƯƠNG HIỆU ĐỒNG HÀNH</span>
+                                <div class="fw-bold display-5" style="color: var(--brand-orange); letter-spacing: 3px;">VICTOR</div>
+                                <div class="small text-secondary mt-2">Thruster Ryuga &bull; Auraspeed &bull; A970 &bull; S82III</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. CAM KẾT DỊCH VỤ -->
+    <section class="service-strip mb-4 mb-md-5">
+        <div class="row g-2 g-md-3">
+            <div class="col-6 col-lg-3">
+                <div class="service-item h-100">
+                    <div class="service-icon"><i class="bi bi-patch-check-fill"></i></div>
+                    <div>
+                        <div class="fw-bold small">100% CHÍNH HÃNG</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Tem chống giả &amp; bảo hành hãng</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="service-item h-100">
+                    <div class="service-icon"><i class="bi bi-truck"></i></div>
+                    <div>
+                        <div class="fw-bold small">GIAO HÀNG TOÀN QUỐC</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Đóng gói hộp chống sốc chuyên dụng</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="service-item h-100">
+                    <div class="service-icon"><i class="bi bi-arrow-repeat"></i></div>
+                    <div>
+                        <div class="fw-bold small">ĐỔI TRẢ TRONG 7 NGÀY</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Hỗ trợ đổi size giày &amp; trang phục</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="service-item h-100">
+                    <div class="service-icon"><i class="bi bi-headset"></i></div>
+                    <div>
+                        <div class="fw-bold small">CĂNG VỢT KỸ THUẬT SỐ</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Chuẩn 4 nút Yonex / Li-Ning</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. SẢN PHẨM NỔI BẬT -->
+    @if (sanPhamNoiBat.Any())
+    {
+        <section class="mb-4 mb-md-5">
+            <div class="section-header">
+                <h2 class="section-title">Sản Phẩm Nổi Bật</h2>
+                <a asp-controller="Shop" asp-action="Index" class="section-more">Xem thêm <i class="bi bi-chevron-right"></i></a>
+            </div>
+            <div class="row g-2 g-md-3">
+                @foreach (var sp in sanPhamNoiBat)
+                {
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <partial name="_ProductCard" model="sp" />
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <!-- 5. BANNER KHUYẾN MÃI GIỮA TRANG -->
+    <section class="promo-banner mb-4 mb-md-5">
+        <div class="row align-items-center g-3 text-center text-lg-start">
+            <div class="col-lg-8">
+                <span class="badge bg-warning text-dark fw-bold mb-2">DỊCH VỤ ĐẶC QUYỀN</span>
+                <h3 class="fw-bold mb-2">Tặng Quấn Cán &amp; Bao Nhung Khi Mua Vợt Chính Hãng</h3>
+                <p class="text-secondary mb-0">Áp dụng cho tất cả đơn hàng vợt cầu lông tại hệ thống SMASHPRO.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a asp-controller="Shop" asp-action="Index" class="hero-cta-primary">
+                    <span>Mua ngay hôm nay</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. SẢN PHẨM MỚI NHẤT (Mã SP: 6, 8, 9, 11, 15, 21) -->
+    <section class="mb-4 mb-md-5">
+        <div class="section-header">
+            <h2 class="section-title">Sản Phẩm Mới Nhất</h2>
+            <a asp-controller="Shop" asp-action="Index" class="section-more">Xem toàn bộ <i class="bi bi-chevron-right"></i></a>
+        </div>
+
+        @if (sanPhamMoi.Any())
+        {
+            <div class="row g-2 g-md-3">
+                @foreach (var sp in sanPhamMoi)
+                {
+                    <div class="col-6 col-md-4">
+                        <partial name="_ProductCard" model="sp" />
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-light border text-center py-4">
+                <i class="bi bi-box-seam fs-3 text-muted d-block mb-2"></i>
+                <span class="text-muted">Hiện chưa có sản phẩm nào trong hệ thống.</span>
+            </div>
+        }
+    </section>
+</div>

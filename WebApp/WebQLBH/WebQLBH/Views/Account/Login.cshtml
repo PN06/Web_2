@@ -1,0 +1,113 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng Nhập - SMASHPRO</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/variables.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="login-page-wrap">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <div class="login-logo-box"><i class="bi bi-trophy-fill"></i></div>
+                <h4 class="fw-bold mb-1">SMASH<span style="color:var(--brand-orange)">PRO</span></h4>
+                <p class="text-muted small mb-0">Đăng nhập Khách hàng, Nhân viên &amp; Quản trị viên</p>
+            </div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success py-2 small">@TempData["SuccessMessage"]</div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-warning py-2 small">@TempData["ErrorMessage"]</div>
+            }
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger py-2 small d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>@ViewBag.Error</span>
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="Login" method="post" autocomplete="off">
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Tên đăng nhập</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                        <input type="text"
+                               name="tenDN"
+                               class="form-control"
+                               placeholder="VD: khach1, nhanvien1, admin"
+                               value=""
+                               autocomplete="off"
+                               required
+                               autofocus />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small">Mật khẩu</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-key"></i></span>
+                        <input type="password"
+                               id="txtMatKhau"
+                               name="matKhau"
+                               class="form-control"
+                               placeholder="VD: 123456"
+                               value=""
+                               autocomplete="new-password"
+                               required />
+                        <button type="button"
+                                class="btn btn-outline-secondary bg-light"
+                                id="btnTogglePassword"
+                                title="Hiện / ẩn mật khẩu">
+                            <i class="bi bi-eye" id="iconTogglePassword"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn w-100 fw-bold text-white py-2 mb-3" style="background-color: var(--brand-orange);">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> ĐĂNG NHẬP
+                </button>
+
+                <div class="text-center small">
+                    <span class="text-muted">Khách hàng chưa có tài khoản?</span>
+                    <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@ViewBag.ReturnUrl" class="fw-bold text-decoration-none" style="color: var(--brand-orange);">Đăng ký ngay</a>
+                </div>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+                <a asp-controller="Home" asp-action="Index" class="text-decoration-none small text-muted">
+                    <i class="bi bi-arrow-left me-1"></i> Quay lại trang chủ cửa hàng
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('btnTogglePassword').addEventListener('click', function () {
+            const input = document.getElementById('txtMatKhau');
+            const icon = document.getElementById('iconTogglePassword');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        });
+    </script>
+</body>
+</html>

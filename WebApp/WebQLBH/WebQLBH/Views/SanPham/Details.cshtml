@@ -1,0 +1,24 @@
+@model WebQLBH.Models.SanPham
+
+@{
+    ViewData["Title"] = "Chi Tiết Sản Phẩm";
+}
+
+<h2>Chi Tiết Sản Phẩm</h2>
+<hr />
+<div>
+    <p><b>Mã SP:</b> @Model.MaSP</p>
+    <p><b>Tên SP:</b> @Model.TenSP</p>
+    <p><b>Đơn Giá:</b> @Model.DonGia.ToString("N0")</p>
+    <p><b>Ảnh Đại Diện:</b> @Model.AnhDD</p>
+    <p><b>Mô Tả Tóm Tắt:</b> @Model.MoTaTT</p>
+    <p><b>Thông Tin Chi Tiết:</b> @Model.ThongTinCT</p>
+    <p><b>Nhóm SP:</b> @Model.NhomSP?.TenNSP</p>
+    <p><b>Loại SP:</b> @Model.LoaiSP?.TenLSP</p>
+    <p><b>Đơn Vị Tính:</b> @Model.DonViTinh?.TenDVT</p>
+</div>
+<hr />
+<div>
+    @Html.ActionLink("Sửa", "Update", new { id = Model.MaSP }) |
+    <a asp-action="Index">Quay lại danh sách</a>
+</div>

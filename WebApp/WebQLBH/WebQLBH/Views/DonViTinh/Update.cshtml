@@ -1,0 +1,24 @@
+@model WebQLBH.Models.DonViTinh
+
+@{
+    ViewData["Title"] = "Cập Nhật Đơn Vị Tính";
+}
+
+<h2>Cập Nhật Đơn Vị Tính</h2>
+
+<form asp-action="Update" method="post">
+    <input type="hidden" asp-for="MaDV" />
+    <div>
+        <label>Mã Đơn Vị Tính: <b>@Model.MaDV</b></label>
+    </div>
+    <br />
+    <div>
+        <label>Tên Đơn Vị Tính:</label><br />
+        <input asp-for="TenDVT" />
+    </div>
+    <br />
+    <div>
+        <button type="submit">Lưu Thay Đổi</button> | 
+        <a asp-action="Index">Quay Lại Danh Sách</a>
+    </div>
+</form>

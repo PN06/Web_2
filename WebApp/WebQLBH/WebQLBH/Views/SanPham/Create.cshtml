@@ -1,0 +1,119 @@
+@model WebQLBH.Models.SanPham
+@{
+    ViewData["Title"] = "Thêm Mới Sản Phẩm";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold mb-0">Thêm Mới Sản Phẩm</h2>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label asp-for="MaSP" class="form-label fw-semibold"></label>
+                    <input asp-for="MaSP" type="number" class="form-control" placeholder="Nhập mã SP (1-255)" />
+                    <span asp-validation-for="MaSP" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TenSP" class="form-label fw-semibold"></label>
+                    <input asp-for="TenSP" class="form-control" placeholder="Nhập tên sản phẩm" />
+                    <span asp-validation-for="TenSP" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="DonGia" class="form-label fw-semibold"></label>
+                    <input asp-for="DonGia" type="number" step="1000" class="form-control" placeholder="VD: 3500000" />
+                    <span asp-validation-for="DonGia" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="MaNSP" class="form-label fw-semibold">Nhóm Sản Phẩm</label>
+                    <select asp-for="MaNSP" asp-items="ViewBag.MaNSP" class="form-select">
+                        <option value="">-- Chọn nhóm SP --</option>
+                    </select>
+                    <input type="text" name="TenNSPMoi" class="form-control form-control-sm mt-1"
+                           placeholder="Hoặc nhập tên nhóm SP mới..." />
+                    <span asp-validation-for="MaNSP" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="MaLSP" class="form-label fw-semibold">Loại Sản Phẩm</label>
+                    <select asp-for="MaLSP" asp-items="ViewBag.MaLSP" class="form-select">
+                        <option value="">-- Chọn loại SP --</option>
+                    </select>
+                    <input type="text" name="TenLSPMoi" class="form-control form-control-sm mt-1"
+                           placeholder="Hoặc nhập tên loại SP mới..." />
+                    <span asp-validation-for="MaLSP" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="MaDV" class="form-label fw-semibold">Đơn Vị Tính</label>
+                    <select asp-for="MaDV" asp-items="ViewBag.MaDV" class="form-select">
+                        <option value="">-- Chọn đơn vị tính --</option>
+                    </select>
+                    <input type="text" name="TenDVTMoi" class="form-control form-control-sm mt-1"
+                           placeholder="Hoặc nhập đơn vị tính mới..." />
+                    <span asp-validation-for="MaDV" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="AnhDD" class="form-label fw-semibold">Tên file ảnh (hoặc tải ảnh bên cạnh)</label>
+                    <input asp-for="AnhDD" class="form-control" placeholder="VD: astros100zz.jpg" />
+                    <span asp-validation-for="AnhDD" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Tải ảnh đại diện lên</label>
+                    <input type="file" name="fAnh" class="form-control" accept="image/*" />
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="MoTaTT" class="form-label fw-semibold"></label>
+                    <input asp-for="MoTaTT" class="form-control" placeholder="Mô tả ngắn gọn về sản phẩm" />
+                    <span asp-validation-for="MoTaTT" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="ThongTinCT" class="form-label fw-semibold"></label>
+                    <textarea asp-for="ThongTinCT" class="form-control" rows="4" placeholder="Thông số kỹ thuật, chi tiết sản phẩm..."></textarea>
+                    <span asp-validation-for="ThongTinCT" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Áp dụng Voucher giảm giá</label>
+                    <select name="MaVoucher" asp-items="ViewBag.Vouchers" class="form-select">
+                        <option value="">-- Không áp dụng voucher riêng --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 d-flex align-items-end pb-2">
+                    <div class="form-check form-switch">
+                        <input asp-for="TrangThai" class="form-check-input" type="checkbox" checked />
+                        <label asp-for="TrangThai" class="form-check-label fw-semibold">Hiển thị sản phẩm cho khách hàng</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-save me-1"></i> Lưu sản phẩm
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

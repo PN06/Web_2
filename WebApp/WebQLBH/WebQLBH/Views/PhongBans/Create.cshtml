@@ -1,0 +1,20 @@
+@model WebQLBH.Models.PhongBan
+
+@{
+    ViewData["Title"] = "Thêm Mới Phòng Ban";
+}
+
+<h2>Thêm Mới Phòng Ban</h2>
+
+<form asp-action="Create" method="post">
+    <div>
+        <label>Tên Phòng Ban:</label><br />
+        <input asp-for="TenPB" />
+        <span asp-validation-for="TenPB"></span>
+    </div>
+    <br />
+    <div>
+        <button type="submit">Lưu</button> |
+        <a asp-action="Index">Quay Lại Danh Sách</a>
+    </div>
+</form>

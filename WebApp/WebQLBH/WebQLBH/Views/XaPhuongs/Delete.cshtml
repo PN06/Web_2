@@ -1,0 +1,20 @@
+@model WebQLBH.Models.XaPhuong
+
+@{
+    ViewData["Title"] = "Xóa Xã Phường";
+}
+
+<h2>Xóa Xã Phường</h2>
+
+<h3>Bạn có chắc chắn muốn xóa xã phường này không?</h3>
+<div>
+    <p><b>Mã Xã Phường:</b> @Model.MaXP</p>
+    <p><b>Tên Xã Phường:</b> @Model.TenXP</p>
+    <p><b>Thuộc Tỉnh:</b> @Model.Tinh?.TenTinh</p>
+</div>
+
+<form asp-action="DeleteConfirms" method="post">
+    <input type="hidden" name="maXP" value="@Model.MaXP" />
+    <button type="submit">Xóa</button> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</form>

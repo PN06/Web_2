@@ -1,0 +1,37 @@
+@model IEnumerable<WebQLBH.Models.KhachHang>
+@{ ViewData["Title"] = "Danh Sách Khách Hàng"; }
+<h2>Danh Sách Khách Hàng</h2>
+<p><a asp-action="Create">Thêm Mới</a></p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Mã KH</th>
+            <th>Họ Tên</th>
+            <th>Điện Thoại</th>
+            <th>Email</th>
+            <th>Địa Chỉ</th>
+            <th>Xã / Phường</th>
+            <th>Tên ĐN</th>
+            <th>Thao Tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MaKH</td>
+                <td>@item.HoKH @item.TenKH</td>
+                <td>@item.DienThoai</td>
+                <td>@item.Email</td>
+                <td>@item.DiaChi</td>
+                <td>@(item.XaPhuong?.TenXP)</td>
+                <td>@item.TenDN</td>
+                <td>
+                    @Html.ActionLink("Sửa", "Update", new { id = item.MaKH }) |
+                    @Html.ActionLink("Chi Tiết", "Details", new { id = item.MaKH }) |
+                    @Html.ActionLink("Xóa", "Delete", new { id = item.MaKH })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

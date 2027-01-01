@@ -1,0 +1,124 @@
+@model List<WebQLBH.Models.CartItem>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Xác Nhận Đặt Hàng";
+    var kh = ViewBag.KhachHang as WebQLBH.Models.KhachHang;
+    bool isGuest = ViewBag.IsGuest ?? true;
+    decimal tongTien = ViewBag.TongTien ?? 0m;
+    string hoTenMacDinh = kh != null ? $"{kh.HoKH} {kh.TenKH}".Trim() : "";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0"><i class="bi bi-bag-check text-warning me-2"></i>Xác Nhận Đặt Mua Hàng</h4>
+        <a asp-controller="Cart" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại giỏ hàng
+        </a>
+    </div>
+
+    @if (isGuest)
+    {
+        <div class="alert alert-light border d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <span class="small">
+                <i class="bi bi-info-circle text-warning me-1"></i>
+                Bạn đang mua hàng với tư cách <strong>Khách không tài khoản</strong>. Vui lòng nhập đầy đủ thông tin và Email xác thực bên dưới.
+            </span>
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Checkout", "Cart")" class="btn btn-sm btn-outline-dark">
+                Đăng nhập tài khoản
+            </a>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Cột trái: Thông tin nhận hàng -->
+        <div class="col-lg-7">
+            <div class="bg-white border rounded-3 p-4 shadow-sm">
+                <h6 class="fw-bold border-bottom pb-2 mb-3">Thông Tin Người Nhận &amp; Địa Chỉ Giao Hàng</h6>
+
+                <form asp-controller="Cart" asp-action="Checkout" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">
+                                Họ tên người nhận @(isGuest ? "*" : "(tùy ý chỉnh sửa)")
+                            </label>
+                            <input type="text" name="hoTen" class="form-control"
+                                   value="@hoTenMacDinh"
+                                   placeholder="VD: Nguyễn Văn A"
+                                   @(isGuest ? "required" : "") />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">
+                                Số điện thoại liên hệ @(isGuest ? "*" : "(tùy ý chỉnh sửa)")
+                            </label>
+                            <input type="tel" name="dienThoai" class="form-control"
+                                   value="@kh?.DienThoai"
+                                   placeholder="VD: 0905123456"
+                                   @(isGuest ? "required" : "") />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Email xác thực thông tin đơn hàng *</label>
+                            <input type="email" name="email" class="form-control"
+                                   value="@kh?.Email"
+                                   placeholder="VD: example@gmail.com"
+                                   required />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Tỉnh / Thành phố (34 tỉnh thành) *</label>
+                            <select name="maTinh" asp-items="ViewBag.MaTinh" class="form-select" required>
+                                <option value="">-- Chọn Tỉnh / Thành phố --</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Xã / Phường *</label>
+                            <input type="text" name="tenXP" value="@ViewBag.TenXP" class="form-control"
+                                   placeholder="Nhập tên Xã / Phường từ bàn phím..." required />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Địa chỉ giao hàng chi tiết (Số nhà, tên đường) *</label>
+                            <input type="text" name="dcgh" value="@kh?.DiaChi" class="form-control"
+                                   placeholder="VD: 117A Hoàng Văn Thụ..." required />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Ghi chú đơn hàng (Tùy chọn)</label>
+                            <textarea name="ghiChu" rows="2" class="form-control"
+                                      placeholder="VD: Giao giờ hành chính, căng cước 10.5kg..."></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn w-100 fw-bold text-white py-2 mt-4" style="background-color: var(--brand-orange);">
+                        <i class="bi bi-check2-circle me-1"></i> HOÀN TẤT ĐẶT HÀNG
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Cột phải: Tóm tắt đơn hàng -->
+        <div class="col-lg-5">
+            <div class="bg-white border rounded-3 p-4 shadow-sm">
+                <h6 class="fw-bold border-bottom pb-2 mb-3">Đơn Hàng Của Bạn (@Model.Count sản phẩm)</h6>
+
+                @foreach (var item in Model)
+                {
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+                        <div>
+                            <div class="fw-semibold">@item.TenSP</div>
+                            <div class="text-muted">SL: @item.SoLuong &times; @item.DonGia.ToString("N0") đ</div>
+                        </div>
+                        <div class="fw-bold">@item.ThanhTien.ToString("N0") đ</div>
+                    </div>
+                }
+
+                <div class="d-flex justify-content-between align-items-center pt-3">
+                    <span class="fw-bold">Tổng thanh toán:</span>
+                    <span class="fs-5 fw-bold" style="color: var(--brand-orange);">@tongTien.ToString("N0") đ</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

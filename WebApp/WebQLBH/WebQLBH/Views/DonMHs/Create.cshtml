@@ -1,0 +1,10 @@
+@model WebQLBH.Models.DonMH
+@{ ViewData["Title"] = "Tạo Đơn Mua Hàng"; }
+<h2>Tạo Đơn Mua Hàng</h2>
+<form asp-action="Create" method="post">
+    <div><label>Ngày Đặt:</label><br /><input asp-for="NgayDat" type="date" /></div><br />
+    <div><label>Ngày Giao:</label><br /><input asp-for="NgayGiao" type="date" /></div><br />
+    <div><label>Nhân Viên Lập:</label><br /><select asp-for="MaNV" asp-items="ViewBag.MaNV"></select></div><br />
+    <div><label>Nhà Cung Cấp:</label><br /><select asp-for="MaNCC" asp-items="ViewBag.MaNCC"></select></div><br />
+    <div><button type="submit">Lưu & Chọn Mặt Hàng</button> | <a asp-action="Index">Quay Lại Danh Sách</a></div>
+</form>

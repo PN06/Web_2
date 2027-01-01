@@ -1,0 +1,13 @@
+@model WebQLBH.Models.PhanQuyen
+@{ ViewData["Title"] = "Thu Hồi Quyền"; }
+<h2>Thu Hồi Quyền</h2>
+<h3>Bạn có chắc chắn muốn xóa phân quyền này không?</h3>
+<div>
+    <p><b>Nhân Viên:</b> @(Model.NhanVien != null ? $"{Model.NhanVien.HoNV} {Model.NhanVien.TenNV}" : Model.MaNV.ToString())</p>
+    <p><b>Quyền:</b> @(Model.Quyen?.TenQuyen ?? Model.MaQuyen.ToString())</p>
+</div>
+<form asp-action="DeleteConfirms" method="post">
+    <input type="hidden" name="maQuyen" value="@Model.MaQuyen" />
+    <input type="hidden" name="maNV" value="@Model.MaNV" />
+    <button type="submit">Xóa</button> | <a asp-action="Index">Quay Lại Danh Sách</a>
+</form>

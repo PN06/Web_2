@@ -1,0 +1,318 @@
+@using System.Text.Json
+@using WebQLBH.Models
+@{
+    var userRole = Context.Session.GetString("UserRole");
+    var hoTen = Context.Session.GetString("HoTen");
+    bool isInternal = userRole == "Admin" || userRole == "Staff";
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    bool isCustomerPage = currentController == "Home" || currentController == "Shop" || currentController == "Cart";
+    bool showCustomerNav = !isInternal || isCustomerPage;
+
+    var cartJson = Context.Session.GetString("SHOPPING_CART");
+    var cartItems = string.IsNullOrEmpty(cartJson)
+        ? new List<CartItem>()
+        : (JsonSerializer.Deserialize<List<CartItem>>(cartJson) ?? new List<CartItem>());
+    var tongSoLuongGio = cartItems.Sum(x => x.SoLuong);
+}
+
+<!-- Main Header -->
+<header class="c-header">
+    <div class="container c-header-inner">
+        <div class="row align-items-center g-2 g-lg-3">
+            <!-- 1. Logo (Giữ lại cho tất cả) -->
+            <div class="col-7 @(!showCustomerNav ? "col-lg-6" : "col-lg-3") d-flex align-items-center gap-2">
+                @if (showCustomerNav)
+                {
+                    <button class="btn btn-outline-dark btn-sm d-lg-none" type="button"
+                            id="btnCustomerMobileMenu"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#customerNavCollapse"
+                            aria-controls="customerNavCollapse"
+                            aria-expanded="false"
+                            aria-label="Mở menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                }
+                <a class="text-decoration-none d-inline-flex flex-column align-items-start" asp-controller="Home" asp-action="Index">
+                    <div class="c-logo lh-1">
+                        <div class="c-logo-icon flex-shrink-0"><i class="bi bi-trophy-fill"></i></div>
+                        <span class="fw-bold">SMASH<span style="color: var(--brand-orange);">PRO</span></span>
+                    </div>
+                    <small class="text-muted fw-normal d-none d-sm-block mt-1 text-nowrap" style="font-size: 0.63rem; line-height: 1.2;">
+                        Hệ thống phân phối Vợt, Giày &amp; Phụ kiện Cầu Lông chính hãng
+                    </small>
+                </a>
+            </div>
+
+            @if (showCustomerNav)
+            {
+                <!-- 2. Hotline -->
+                <div class="col-12 col-lg-2 order-3 order-lg-2 d-flex justify-content-lg-center align-items-center">
+                    <a href="tel:0905888999" class="text-decoration-none text-dark d-inline-flex align-items-center gap-2 text-nowrap">
+                        <i class="bi bi-telephone-fill fs-5" style="color: var(--brand-orange);"></i>
+                        <div class="d-flex flex-column lh-1">
+                            <small class="text-muted" style="font-size: 0.68rem;">Hotline</small>
+                            <strong style="font-size: 0.88rem; color: var(--brand-black);">0905.888.999</strong>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- 3. Thanh tìm kiếm -->
+                <div class="col-12 col-lg-3 order-4 order-lg-3">
+                    <form class="c-search-form w-100 m-0" asp-controller="Shop" asp-action="Index" method="get" autocomplete="off">
+                        <input type="text"
+                               name="keyword"
+                               id="globalSearchInput"
+                               class="c-search-input"
+                               placeholder="Tìm vợt, giày, phụ kiện..." />
+                        <button type="submit" class="c-search-btn" aria-label="Tìm kiếm">
+                            <i class="bi bi-search"></i>
+                        </button>
+                        <div id="searchSuggestBox" class="c-search-suggest d-none"></div>
+                    </form>
+                </div>
+            }
+
+            <!-- 4. Tài khoản & Giỏ hàng -->
+            <div class="col-5 @(!showCustomerNav ? "col-lg-6" : "col-lg-4") order-2 order-lg-4 d-flex justify-content-end align-items-center gap-1 gap-xl-2 flex-nowrap">
+                @if (string.IsNullOrEmpty(userRole))
+                {
+                    <a class="c-action-btn px-2 text-nowrap" asp-controller="Account" asp-action="Login">
+                        <i class="bi bi-person-circle fs-5"></i>
+                        <span class="d-none d-sm-inline">Đăng nhập</span>
+                    </a>
+                    <a class="c-action-btn px-2 d-none d-xl-inline-flex text-nowrap" asp-controller="Account" asp-action="Register">
+                        <i class="bi bi-person-plus fs-5"></i>
+                        <span>Đăng ký</span>
+                    </a>
+                }
+                else
+                {
+                    @if (isInternal)
+                    {
+                        <a class="c-action-btn px-2 text-warning fw-semibold text-nowrap" asp-controller="Admin" asp-action="Index" title="Quay lại trang quản trị">
+                            <i class="bi bi-speedometer2 fs-5"></i>
+                            <span class="d-none d-sm-inline text-truncate" style="max-width: 150px;">@hoTen</span>
+                        </a>
+
+                        <!-- Nút Xem trang khách nằm giữa Tên và Thoát -->
+                        <a class="c-action-btn px-2 text-primary fw-semibold text-nowrap" asp-controller="Home" asp-action="Index" target="_blank" title="Xem giao diện khách hàng">
+                            <i class="bi bi-eye fs-5"></i>
+                            <span class="d-none d-sm-inline">Xem</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="c-action-btn px-2 fw-semibold text-nowrap" asp-controller="Cart" asp-action="MyOrders" title="Xem đơn mua của tôi">
+                            <i class="bi bi-person-check-fill fs-5 text-warning"></i>
+                            <span class="d-none d-sm-inline text-truncate" style="max-width: 150px;">@hoTen</span>
+                        </a>
+                    }
+
+                    <!-- Nút Thoát mở Modal xác nhận giữa màn hình -->
+                    <a class="c-action-btn px-2 text-danger text-nowrap"
+                       href="javascript:void(0);"
+                       data-bs-toggle="modal"
+                       data-bs-target="#logoutConfirmModal"
+                       title="Đăng xuất">
+                        <i class="bi bi-box-arrow-right fs-5"></i>
+                        <span class="d-none d-xl-inline">Thoát</span>
+                    </a>
+                }
+
+                @if (!isInternal)
+                {
+                    <a class="c-action-btn c-cart-btn px-3 text-nowrap" asp-controller="Cart" asp-action="Index" title="Xem giỏ hàng">
+                        <i class="bi bi-bag-check-fill fs-5"></i>
+                        <span class="d-none d-sm-inline">Giỏ hàng</span>
+                        <span class="c-cart-badge">@tongSoLuongGio</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Bar (hiện cho Khách hàng, và hiện cả khi Admin/Nhân viên bấm Xem trang khách) -->
+    @if (showCustomerNav)
+    {
+        <nav class="c-navbar">
+            <div class="container">
+                <div id="customerNavCollapse" class="collapse d-lg-block">
+                    <ul class="c-nav-list flex-column flex-lg-row py-2 py-lg-0 w-100">
+                        <li class="c-nav-item">
+                            <a class="c-nav-link" asp-controller="Home" asp-action="Index">TRANG CHỦ</a>
+                        </li>
+
+                        <li class="c-nav-item c-has-mega">
+                            <a class="c-nav-link js-mega-toggle" href="javascript:void(0);" role="button" aria-expanded="false">
+                                SẢN PHẨM <i class="bi bi-chevron-down small ms-1"></i>
+                            </a>
+                            <div class="c-mega-menu c-mega-multi">
+                                <a class="c-mega-title" asp-controller="Shop" asp-action="Index" asp-route-nhom="1">VỢT CẦU LÔNG</a>
+                                <a class="c-mega-title" asp-controller="Shop" asp-action="Index" asp-route-nhom="2">GIÀY CẦU LÔNG</a>
+                                <a class="c-mega-title" asp-controller="Shop" asp-action="Index" asp-route-nhom="3">TRANG PHỤC</a>
+                                <a class="c-mega-title" asp-controller="Shop" asp-action="Index" asp-route-nhom="4">PHỤ KIỆN &amp; CẦU</a>
+                            </div>
+                        </li>
+
+                        <li class="c-nav-item">
+                            <a class="c-nav-link js-mega-toggle" href="javascript:void(0);" role="button" aria-expanded="false">
+                                HƯỚNG DẪN <i class="bi bi-chevron-down small ms-1"></i>
+                            </a>
+                            <div class="c-mega-menu">
+                                <a class="c-mega-link" asp-controller="Home" asp-action="HuongDanChonVot">Hướng dẫn chọn vợt</a>
+                                <a class="c-mega-link" asp-controller="Home" asp-action="HuongDanMuaHang">Hướng dẫn mua hàng</a>
+                                <a class="c-mega-link" asp-controller="Home" asp-action="ChinhSachDoiTra">Chính sách đổi trả</a>
+                            </div>
+                        </li>
+
+                        @if (userRole == "Customer")
+                        {
+                            <li class="c-nav-item">
+                                <a class="c-nav-link" asp-controller="Cart" asp-action="MyOrders">ĐƠN MUA CỦA TÔI</a>
+                            </li>
+                        }
+
+                        <li class="c-nav-item">
+                            <a class="c-nav-link" asp-controller="Home" asp-action="LienHe">LIÊN HỆ</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    }
+</header>
+
+<!-- Modal xác nhận đăng xuất ở giữa màn hình -->
+@if (!string.IsNullOrEmpty(userRole))
+{
+    <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-labelledby="logoutConfirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold" id="logoutConfirmModalLabel">
+                        <i class="bi bi-box-arrow-right text-warning me-2"></i>Xác nhận đăng xuất
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body py-4 text-center">
+                    <p class="mb-0 fs-6">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?</p>
+                </div>
+                <div class="modal-footer justify-content-center border-0 pt-0 pb-4 gap-2">
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Hủy</button>
+                    <a class="btn btn-danger px-4" asp-controller="Account" asp-action="Logout">Đăng xuất</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // 1. Menu đa cấp: nhấn mới mở xổ xuống
+        const toggles = document.querySelectorAll('.js-mega-toggle');
+
+        toggles.forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const parentItem = this.closest('.c-nav-item');
+                const isOpen = parentItem.classList.contains('is-open');
+
+                document.querySelectorAll('.c-nav-item.is-open').forEach(function (item) {
+                    item.classList.remove('is-open');
+                    const link = item.querySelector('.js-mega-toggle');
+                    if (link) link.setAttribute('aria-expanded', 'false');
+                });
+
+                if (!isOpen) {
+                    parentItem.classList.add('is-open');
+                    this.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.c-navbar')) {
+                document.querySelectorAll('.c-nav-item.is-open').forEach(function (item) {
+                    item.classList.remove('is-open');
+                    const link = item.querySelector('.js-mega-toggle');
+                    if (link) link.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
+
+        // 2. Gợi ý sản phẩm trực tiếp khi gõ (Live Search)
+        const searchInput = document.getElementById('globalSearchInput');
+        const suggestBox = document.getElementById('searchSuggestBox');
+        let searchTimer = null;
+
+        const escapeHtml = (str) => str.replace(/[&<>"']/g, (m) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[m]));
+
+        if (searchInput && suggestBox) {
+            searchInput.addEventListener('input', function () {
+                const keyword = this.value.trim();
+                clearTimeout(searchTimer);
+
+                if (keyword.length < 1) {
+                    suggestBox.classList.add('d-none');
+                    suggestBox.innerHTML = '';
+                    return;
+                }
+
+                searchTimer = setTimeout(async () => {
+                    try {
+                        const res = await fetch('/Shop/Suggest?keyword=' + encodeURIComponent(keyword));
+                        if (!res.ok) return;
+                        const items = await res.json();
+
+                        if (!items || items.length === 0) {
+                            suggestBox.innerHTML = '<div class="p-3 text-center small text-muted">Không tìm thấy sản phẩm phù hợp</div>';
+                            suggestBox.classList.remove('d-none');
+                            return;
+                        }
+
+                        const html = items.map(item => `
+                            <a href="/Shop/Details/${item.maSP}" class="c-suggest-item">
+                                <img src="/images/sanpham/${item.anhDD}"
+                                     alt="${escapeHtml(item.tenSP || '')}"
+                                     class="c-suggest-img"
+                                     onerror="this.src='https://via.placeholder.com/48?text=SP'" />
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <div class="c-suggest-name text-truncate">${escapeHtml(item.tenSP || '')}</div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="c-suggest-price">${Number(item.gia).toLocaleString('vi-VN')} đ</span>
+                                        ${item.isNoiBat ? '<span class="badge bg-danger" style="font-size:0.65rem;">-6%</span>' : ''}
+                                    </div>
+                                </div>
+                            </a>
+                        `).join('');
+
+                        suggestBox.innerHTML = html + `
+                            <a href="/Shop?keyword=${encodeURIComponent(keyword)}" class="c-suggest-more">
+                                Xem tất cả kết quả cho "<strong>${escapeHtml(keyword)}</strong>" <i class="bi bi-arrow-right-short"></i>
+                            </a>
+                        `;
+                        suggestBox.classList.remove('d-none');
+                    } catch (err) {
+                        console.error('Lỗi gợi ý tìm kiếm:', err);
+                    }
+                }, 200);
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.c-search-form')) {
+                    suggestBox.classList.add('d-none');
+                }
+            });
+        }
+    });
+</script>

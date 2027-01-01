@@ -1,0 +1,175 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using WebQLBH.Data;
+using WebQLBH.Helpers;
+using WebQLBH.Models;
+
+namespace WebQLBH.Controllers
+{
+    public class DonBHsController : Controller
+    {
+        private readonly AppDbContext _context;
+        public DonBHsController(AppDbContext context) => _context = context;
+
+        // Nhân viên và Admin được xem danh sách đơn bán
+        public IActionResult Index()
+        {
+            if (!RoleHelper.IsStaffOrAdmin(HttpContext))
+            {
+                TempData["ErrorMessage"] = "Vui lòng đăng nhập tài khoản Nhân viên hoặc Admin để xem danh sách đơn bán hàng!";
+                return RedirectToAction("Login", "Account");
+            }
+
+            return View(_context.DonBH_DS());
+        }
+
+        // Nhân viên và Admin được xem chi tiết đơn bán
+        public IActionResult Details(byte id)
+        {
+            if (!RoleHelper.IsStaffOrAdmin(HttpContext))
+            {
+                TempData["ErrorMessage"] = "Vui lòng đăng nhập tài khoản Nhân viên hoặc Admin để xem chi tiết đơn bán hàng!";
+                return RedirectToAction("Login", "Account");
+            }
+
+            var dbh = _context.DonBH_CT(id);
+            if (dbh == null) return NotFound();
+            ViewBag.MaSP = new SelectList(_context.SanPham_DS(), "MaSP", "TenSP");
+            return View(dbh);
+        }
+
+        // Chỉ Admin mới được tạo đơn thủ công
+        [HttpGet]
+        public IActionResult Create()
+        {
+            if (!RoleHelper.IsAdmin(HttpContext))
+            {
+                if (RoleHelper.IsStaff(HttpContext))
+                {
+                    TempData["ErrorMessage"] = "Chỉ Admin mới có quyền tạo đơn bán hàng thủ công!";
+                    return RedirectToAction(nameof(Index));
+                }
+                return RedirectToAction("Checkout", "Cart");
+            }
+
+            ViewBag.MaXP = new SelectList(_context.XaPhuong_DS(), "MaXP", "TenXP");
+            ViewBag.MaTinh = new SelectList(_context.Tinh_DS(), "MaTinh", "TenTinh");
+            ViewBag.MaNV = new SelectList(_context.NhanVien_DS(), "MaNV", "TenNV");
+            ViewBag.MaKH = new SelectList(_context.KhachHang_DS(), "MaKH", "TenKH");
+            return View(new DonBH { NgayDat = DateTime.Now });
+        }
+
+        [HttpPost]
+        public IActionResult Create(DonBH dbh)
+        {
+            if (!RoleHelper.IsAdmin(HttpContext))
+            {
+                if (RoleHelper.IsStaff(HttpContext))
+                {
+                    TempData["ErrorMessage"] = "Chỉ Admin mới có quyền tạo đơn bán hàng thủ công!";
+                    return RedirectToAction(nameof(Index));
+                }
+                return RedirectToAction("Checkout", "Cart");
+            }
+
+            if (ModelState.IsValid)
+            {
+                var maMoi = _context.DonBH_Them(dbh);
+                return RedirectToAction(nameof(Details), new { id = maMoi });
+            }
+            ViewBag.MaXP = new SelectList(_context.XaPhuong_DS(), "MaXP", "TenXP", dbh.MaXP);
+            ViewBag.MaTinh = new SelectList(_context.Tinh_DS(), "MaTinh", "TenTinh");
+            ViewBag.MaNV = new SelectList(_context.NhanVien_DS(), "MaNV", "TenNV", dbh.MaNV);
+            ViewBag.MaKH = new SelectList(_context.KhachHang_DS(), "MaKH", "TenKH", dbh.MaKH);
+            return View(dbh);
+        }
+
+        // Chỉ Admin mới được sửa đơn bán
+        public IActionResult Update(byte id)
+        {
+            if (!RoleHelper.IsAdmin(HttpContext))
+            {
+                TempData["ErrorMessage"] = "Nhân viên không có quyền sửa đơn bán hàng!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var dbh = _context.DonBH_CT(id);
+            if (dbh == null) return NotFound();
+            ViewBag.MaXP = new SelectList(_context.XaPhuong_DS(), "MaXP", "TenXP", dbh.MaXP);
+            ViewBag.MaNV = new SelectList(_context.NhanVien_DS(), "MaNV", "TenNV", dbh.MaNV);
+            ViewBag.MaKH = new SelectList(_context.KhachHang_DS(), "MaKH", "TenKH", dbh.MaKH);
+            return View(dbh);
+        }
+
+        [HttpPost]
+        public IActionResult Update(DonBH dbh)
+        {
+            if (!RoleHelper.IsAdmin(HttpContext))
+            {
+                TempData["ErrorMessage"] = "Nhân viên không có quyền sửa đơn bán hàng!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (ModelState.IsValid)
+            {
+                _context.DonBH_Sua(dbh);
+                return RedirectToAction(nameof(Index));
+            }
+            ViewBag.MaXP = new SelectList(_context.XaPhuong_DS(), "MaXP", "TenXP", dbh.MaXP);
+            ViewBag.MaNV = new SelectList(_context.NhanVien_DS(), "MaNV", "TenNV", dbh.MaNV);
+            ViewBag.MaKH = new SelectList(_context.KhachHang_DS(), "MaKH", "TenKH", dbh.MaKH);
+            return View(dbh);
+        }
+
+        // Chỉ Admin mới được xóa đơn bán
+        public IActionResult Delete(byte id)
+        {
+            if (!RoleHelper.IsAdmin(HttpContext))
+            {
+                TempData["ErrorMessage"] = "Nhân viên không có quyền xóa đơn bán hàng!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var dbh = _context.DonBH_CT(id);
+            return dbh == null ? NotFound() : View(dbh);
+        }
+
+        [HttpPost]
+        public IActionResult DeleteConfirms(byte maDBH)
+        {
+            if (!RoleHelper.IsAdmin(HttpContext))
+            {
+                TempData["ErrorMessage"] = "Nhân viên không có quyền xóa đơn bán hàng!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            _context.DonBH_Xoa(maDBH);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Nhân viên và Admin được duyệt đơn / cập nhật tiến độ
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CapNhatTrangThai(byte id, string trangThai)
+        {
+            if (!RoleHelper.IsStaffOrAdmin(HttpContext))
+            {
+                TempData["ErrorMessage"] = "Bạn không có quyền cập nhật trạng thái đơn hàng!";
+                return RedirectToAction("Login", "Account");
+            }
+
+            var don = _context.DonBH_CT(id);
+            if (don == null) return NotFound();
+
+            if (don.TrangThai == "Đã hủy")
+            {
+                TempData["ErrorMessage"] = $"Đơn hàng #{id} đã bị khách hủy (Lý do: {don.LyDoHuy}), không thể cập nhật trạng thái!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            _context.DonBH_CapNhatTrangThai(id, trangThai);
+            TempData["SuccessMessage"] = $"Đã cập nhật đơn #{id} sang trạng thái: {trangThai}";
+            return RedirectToAction(nameof(Index));
+        }
+    }
+}

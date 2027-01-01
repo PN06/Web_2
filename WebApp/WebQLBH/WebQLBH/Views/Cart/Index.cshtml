@@ -1,0 +1,251 @@
+@model List<WebQLBH.Models.CartItem>
+@using WebQLBH.Helpers
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Giỏ Hàng Của Bạn";
+
+    decimal tongTienHangBanDau = Model.Sum(item => PricingHelper.TinhGiaSauGiam(item.MaSP, item.DonGia) * item.SoLuong);
+    decimal phiShipBanDau = PricingHelper.TinhPhiShip(tongTienHangBanDau);
+    decimal tongThanhToanBanDau = tongTienHangBanDau + phiShipBanDau;
+    string thongBaoShipBanDau = PricingHelper.LayThongBaoShip(tongTienHangBanDau);
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">
+            <i class="bi bi-cart3 me-2" style="color: var(--brand-orange);"></i>Giỏ Hàng SMASHPRO
+            <span class="text-muted fs-6 fw-normal">(@Model.Count sản phẩm)</span>
+        </h4>
+        <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-outline-dark">
+            <i class="bi bi-arrow-left me-1"></i> Tiếp tục mua sắm
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="bg-white border rounded-3 p-5 text-center shadow-sm">
+            <i class="bi bi-cart-x display-3 text-muted"></i>
+            <h5 class="mt-3 fw-bold">Giỏ hàng của bạn đang trống</h5>
+            <p class="text-muted small mb-4">Hãy khám phá thêm các mẫu vợt, giày và phụ kiện cầu lông chính hãng.</p>
+            <a asp-controller="Shop" asp-action="Index" class="btn text-white fw-bold px-4 py-2" style="background-color: var(--brand-orange);">
+                Mua sắm ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- Thông báo mức phí ship / Free ship -->
+        <div class="alert alert-info py-2 px-3 small mb-3 d-flex align-items-center gap-2" id="shipNoticeBox">
+            <i class="bi bi-truck fs-6"></i>
+            <span id="shipNoticeText">@thongBaoShipBanDau</span>
+        </div>
+
+        <!-- Tiêu đề cột kiểu Shopee -->
+        <div class="bg-white border rounded-3 px-3 py-2 mb-2 shadow-sm d-none d-md-flex align-items-center small text-muted fw-semibold">
+            <div style="width: 44%;" class="d-flex align-items-center gap-2">
+                <input type="checkbox" class="form-check-input m-0" id="chkAllTop" checked />
+                <label for="chkAllTop" class="mb-0 cursor-pointer">Sản Phẩm</label>
+            </div>
+            <div style="width: 16%;" class="text-center">Đơn Giá</div>
+            <div style="width: 18%;" class="text-center">Số Lượng</div>
+            <div style="width: 14%;" class="text-center">Số Tiền</div>
+            <div style="width: 8%;" class="text-center">Thao Tác</div>
+        </div>
+
+        <!-- Danh sách sản phẩm trong giỏ -->
+        <div class="bg-white border rounded-3 shadow-sm mb-3 overflow-hidden">
+            @foreach (var item in Model)
+            {
+                bool isNoiBat = PricingHelper.LaSanPhamNoiBat(item.MaSP);
+                decimal donGiaSauGiam = PricingHelper.TinhGiaSauGiam(item.MaSP, item.DonGia);
+                decimal thanhTienSauGiam = donGiaSauGiam * item.SoLuong;
+
+                <div class="p-3 border-bottom cart-row d-flex flex-wrap flex-md-nowrap align-items-center gap-2"
+                     data-price="@donGiaSauGiam" data-qty="@item.SoLuong" data-id="@item.MaSP">
+
+                    <!-- Checkbox + Ảnh + Tên SP -->
+                    <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width: 260px; width: 44%;">
+                        <input type="checkbox" class="form-check-input m-0 chk-item" checked />
+                        <img src="~/images/sanpham/@(string.IsNullOrEmpty(item.AnhDD) ? "no-image.png" : item.AnhDD)"
+                             alt="@item.TenSP"
+                             class="rounded border"
+                             style="width: 76px; height: 76px; object-fit: cover; flex-shrink: 0;"
+                             onerror="this.src='https://via.placeholder.com/76?text=SP'" />
+                        <div>
+                            <a asp-controller="Shop" asp-action="Details" asp-route-id="@item.MaSP"
+                               class="text-dark text-decoration-none fw-semibold d-block">
+                                @item.TenSP
+                            </a>
+                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                <span class="badge bg-light text-secondary border small">Chính hãng SMASHPRO</span>
+                                @if (isNoiBat)
+                                {
+                                    <span class="badge bg-danger small">Nổi bật -6%</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Đơn giá -->
+                    <div class="text-md-center" style="width: 16%; min-width: 110px;">
+                        @if (isNoiBat)
+                        {
+                            <div class="fw-semibold text-dark">@donGiaSauGiam.ToString("N0") đ</div>
+                            <div class="small text-muted text-decoration-line-through">@item.DonGia.ToString("N0") đ</div>
+                        }
+                        else
+                        {
+                            <div class="fw-semibold text-secondary">@item.DonGia.ToString("N0") đ</div>
+                        }
+                    </div>
+
+                    <!-- Cụm tăng giảm số lượng - [SL] + -->
+                    <div class="d-flex justify-content-md-center" style="width: 18%; min-width: 120px;">
+                        <form asp-controller="Cart" asp-action="Update" method="post" class="d-flex align-items-center border rounded overflow-hidden">
+                            <input type="hidden" name="id" value="@item.MaSP" />
+                            <button type="submit" name="soLuong" value="@(item.SoLuong - 1)" class="btn btn-sm btn-light border-0 px-2 fw-bold">−</button>
+                            <input type="text" class="form-control form-control-sm border-0 text-center fw-bold p-0" style="width: 38px;" value="@item.SoLuong" readonly />
+                            <button type="submit" name="soLuong" value="@(item.SoLuong + 1)" class="btn btn-sm btn-light border-0 px-2 fw-bold">+</button>
+                        </form>
+                    </div>
+
+                    <!-- Thành tiền -->
+                    <div class="text-md-center fw-bold" style="width: 14%; min-width: 110px; color: var(--brand-orange);">
+                        @thanhTienSauGiam.ToString("N0") đ
+                    </div>
+
+                    <!-- Xóa -->
+                    <div class="text-md-center" style="width: 8%;">
+                        <a asp-controller="Cart" asp-action="Remove" asp-route-id="@item.MaSP"
+                           class="btn btn-sm btn-outline-danger border-0"
+                           title="Xóa sản phẩm"
+                           onclick="return confirm('Xóa sản phẩm này khỏi giỏ hàng?')">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Thanh tổng kết dính đáy kiểu Shopee -->
+        <div class="bg-white border rounded-3 p-3 shadow-sm sticky-bottom d-flex flex-wrap justify-content-between align-items-center gap-3" style="bottom: 12px; z-index: 10;">
+            <div class="d-flex align-items-center gap-3">
+                <div class="form-check mb-0">
+                    <input type="checkbox" class="form-check-input" id="chkAllBottom" checked />
+                    <label class="form-check-label fw-semibold" for="chkAllBottom">Chọn Tất Cả (@Model.Count)</label>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 ms-auto">
+                <div class="text-end small">
+                    <div>
+                        <span class="text-muted">Tạm tính (<span id="selectedCount">@Model.Count</span> SP):</span>
+                        <span class="fw-semibold" id="selectedSubtotal">@tongTienHangBanDau.ToString("N0") đ</span>
+                    </div>
+                    <div>
+                        <span class="text-muted">Phí ship:</span>
+                        <span id="selectedShip" class="@(phiShipBanDau == 0 && tongTienHangBanDau > 0 ? "fw-bold text-success" : "fw-semibold")">
+                            @(phiShipBanDau == 0 && tongTienHangBanDau > 0 ? "Miễn phí (0 đ)" : phiShipBanDau.ToString("N0") + " đ")
+                        </span>
+                    </div>
+                    <div class="mt-1">
+                        <span class="text-muted fw-semibold">Tổng thanh toán:</span>
+                        <span class="fs-5 fw-bold lh-1 ms-1" style="color: var(--brand-orange);" id="selectedTotal">
+                            @tongThanhToanBanDau.ToString("N0") đ
+                        </span>
+                    </div>
+                </div>
+                <a asp-controller="Cart" asp-action="Checkout"
+                   id="btnBuyShopee"
+                   class="btn text-white fw-bold px-5 py-2 fs-6"
+                   style="background-color: var(--brand-orange);">
+                    Mua Hàng
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function tinhPhiShip(tongTien) {
+            if (tongTien <= 0) return 0;
+            if (tongTien <= 600000) return 30000;
+            if (tongTien <= 1000000) return 20000;
+            if (tongTien <= 1500000) return 10000;
+            return 0;
+        }
+
+        function layThongBaoShip(tongTien) {
+            if (tongTien <= 0) return 'Chưa chọn sản phẩm nào trong giỏ hàng';
+            if (tongTien <= 600000)
+                return 'Mua thêm ' + (600001 - tongTien).toLocaleString('vi-VN') + ' đ để giảm phí ship còn 20.000 đ';
+            if (tongTien <= 1000000)
+                return 'Mua thêm ' + (1000001 - tongTien).toLocaleString('vi-VN') + ' đ để giảm phí ship còn 10.000 đ';
+            if (tongTien <= 1500000)
+                return 'Mua thêm ' + (1500001 - tongTien).toLocaleString('vi-VN') + ' đ để được MIỄN PHÍ VẬN CHUYỂN';
+            return 'Chúc mừng! Đơn hàng của bạn được MIỄN PHÍ VẬN CHUYỂN';
+        }
+
+        function updateShopeeCartSummary() {
+            let subtotal = 0;
+            let count = 0;
+            const rows = document.querySelectorAll('.cart-row');
+            const checkboxes = document.querySelectorAll('.chk-item');
+
+            rows.forEach((row, idx) => {
+                if (checkboxes[idx].checked) {
+                    const price = parseFloat(row.dataset.price) || 0;
+                    const qty = parseInt(row.dataset.qty) || 0;
+                    subtotal += price * qty;
+                    count++;
+                }
+            });
+
+            const ship = tinhPhiShip(subtotal);
+            const total = subtotal + ship;
+
+            document.getElementById('selectedCount').innerText = count;
+            document.getElementById('selectedSubtotal').innerText = subtotal.toLocaleString('vi-VN') + ' đ';
+
+            const shipEl = document.getElementById('selectedShip');
+            if (ship === 0 && subtotal > 0) {
+                shipEl.innerText = 'Miễn phí (0 đ)';
+                shipEl.className = 'fw-bold text-success';
+            } else {
+                shipEl.innerText = ship.toLocaleString('vi-VN') + ' đ';
+                shipEl.className = 'fw-semibold';
+            }
+
+            document.getElementById('selectedTotal').innerText = total.toLocaleString('vi-VN') + ' đ';
+
+            const noticeText = document.getElementById('shipNoticeText');
+            if (noticeText) noticeText.innerText = layThongBaoShip(subtotal);
+
+            const allChecked = checkboxes.length > 0 && count === checkboxes.length;
+            const chkTop = document.getElementById('chkAllTop');
+            const chkBottom = document.getElementById('chkAllBottom');
+            if (chkTop) chkTop.checked = allChecked;
+            if (chkBottom) chkBottom.checked = allChecked;
+
+            const btnBuy = document.getElementById('btnBuyShopee');
+            if (btnBuy) {
+                btnBuy.classList.toggle('disabled', count === 0);
+            }
+        }
+
+        document.querySelectorAll('.chk-item').forEach(chk => {
+            chk.addEventListener('change', updateShopeeCartSummary);
+        });
+
+        ['chkAllTop', 'chkAllBottom'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('change', function () {
+                    document.querySelectorAll('.chk-item').forEach(c => c.checked = this.checked);
+                    updateShopeeCartSummary();
+                });
+            }
+        });
+    </script>
+}

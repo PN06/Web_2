@@ -1,0 +1,31 @@
+@media (max-width: 991.98px) {
+    .c-nav-list {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 8px 0;
+    }
+
+    .c-mega-menu {
+        position: static;
+        box-shadow: none;
+        border-top: none;
+        background-color: rgba(0, 0, 0, 0.15);
+        padding-left: 16px;
+    }
+
+    .c-mega-link {
+        color: #ffffff;
+    }
+
+    .a-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: -260px;
+        transition: left 0.25s ease;
+    }
+
+        .a-sidebar.mobile-open {
+            left: 0;
+        }
+}

@@ -1,0 +1,19 @@
+@model WebQLBH.Models.Tinh
+
+@{
+    ViewData["Title"] = "Xóa Tỉnh";
+}
+
+<h2>Xóa Tỉnh</h2>
+
+<h3>Bạn có chắc chắn muốn xóa tỉnh này không?</h3>
+<div>
+    <p><b>Mã Tỉnh:</b> @Model.MaTinh</p>
+    <p><b>Tên Tỉnh:</b> @Model.TenTinh</p>
+</div>
+
+<form asp-action="DeleteConfirms" method="post">
+    <input type="hidden" name="maTinh" value="@Model.MaTinh" />
+    <button type="submit">Xóa</button> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</form>

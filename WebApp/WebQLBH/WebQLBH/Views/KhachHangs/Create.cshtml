@@ -1,0 +1,14 @@
+@model WebQLBH.Models.KhachHang
+@{ ViewData["Title"] = "Thêm Mới Khách Hàng"; }
+<h2>Thêm Mới Khách Hàng</h2>
+<form asp-action="Create" method="post">
+    <div><label>Họ Khách Hàng:</label><br /><input asp-for="HoKH" /></div><br />
+    <div><label>Tên Khách Hàng:</label><br /><input asp-for="TenKH" /></div><br />
+    <div><label>Điện Thoại:</label><br /><input asp-for="DienThoai" /></div><br />
+    <div><label>Email:</label><br /><input asp-for="Email" /></div><br />
+    <div><label>Địa Chỉ:</label><br /><input asp-for="DiaChi" /></div><br />
+    <div><label>Xã / Phường:</label><br /><select asp-for="MaXP" asp-items="ViewBag.MaXP"></select></div><br />
+    <div><label>Tên Đăng Nhập:</label><br /><input asp-for="TenDN" /></div><br />
+    <div><label>Mật Khẩu:</label><br /><input asp-for="MatKhau" type="password" /></div><br />
+    <div><button type="submit">Lưu</button> | <a asp-action="Index">Quay Lại Danh Sách</a></div>
+</form>

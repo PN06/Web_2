@@ -1,0 +1,78 @@
+@* @model WebQLBH.Models.DonBH
+@{ ViewData["Title"] = "Tạo Đơn Bán Hàng"; }
+<h2>Tạo Đơn Bán Hàng</h2>
+<form asp-action="Create" method="post">
+    <div><label>Ngày Đặt:</label><br /><input asp-for="NgayDat" type="date" /></div><br />
+    <div><label>Ngày Giao:</label><br /><input asp-for="NgayGiao" type="date" /></div><br />
+    <div><label>Khách Hàng:</label><br /><select asp-for="MaKH" asp-items="ViewBag.MaKH"></select></div><br />
+    <div><label>Địa Chỉ Giao Hàng:</label><br /><input asp-for="DCGH" /></div><br />
+    <div><label>Xã / Phường:</label><br /><select asp-for="MaXP" asp-items="ViewBag.MaXP"></select></div><br />
+    <div><label>Nhân Viên Xử Lý:</label><br /><select asp-for="MaNV" asp-items="ViewBag.MaNV"></select></div><br />
+    <div><button type="submit">Lưu & Chọn Sản Phẩm</button> | <a asp-action="Index">Quay Lại Danh Sách</a></div>
+</form> *@
+
+
+
+@model WebQLBH.Models.DonBH
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Tạo Đơn Bán Hàng";
+}
+
+<div class="container py-4" style="max-width: 780px;">
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="card-header text-white py-3 d-flex justify-content-between align-items-center" style="background-color: #1e293b;">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-receipt-cutoff text-warning me-2"></i>Tạo Đơn Bán Hàng (Nội bộ)</h5>
+            <a asp-action="Index" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+            </a>
+        </div>
+
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="NgayDat" class="form-label small fw-semibold">Ngày đặt</label>
+                        <input asp-for="NgayDat" type="date" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="NgayGiao" class="form-label small fw-semibold">Ngày giao dự kiến</label>
+                        <input asp-for="NgayGiao" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="MaKH" class="form-label small fw-semibold">Khách hàng</label>
+                        <select asp-for="MaKH" asp-items="ViewBag.MaKH" class="form-select" required></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="MaNV" class="form-label small fw-semibold">Nhân viên xử lý</label>
+                        <select asp-for="MaNV" asp-items="ViewBag.MaNV" class="form-select" required></select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Tỉnh / Thành phố (34 tỉnh thành) *</label>
+                        <select name="maTinh" asp-items="ViewBag.MaTinh" class="form-select" required>
+                            <option value="">-- Chọn Tỉnh / Thành phố --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Xã / Phường *</label>
+                        <input type="text" name="tenXP" class="form-control" placeholder="Nhập tên Xã / Phường..." required />
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="DCGH" class="form-label small fw-semibold">Địa chỉ giao hàng chi tiết</label>
+                        <input asp-for="DCGH" class="form-control" placeholder="Số nhà, tên đường..." required />
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Hủy bỏ</a>
+                    <button type="submit" class="btn text-white fw-bold px-4" style="background-color: #f97316;">
+                        <i class="bi bi-save me-1"></i>Lưu &amp; Chọn Sản Phẩm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

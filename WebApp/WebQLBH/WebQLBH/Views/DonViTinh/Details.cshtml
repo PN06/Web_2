@@ -1,0 +1,17 @@
+@model WebQLBH.Models.DonViTinh
+
+@{
+    ViewData["Title"] = "Chi Tiết Đơn Vị Tính";
+}
+
+<h2>Chi Tiết Đơn Vị Tính</h2>
+
+<div>
+    <p><b>Mã Đơn Vị Tính:</b> @Model.MaDV</p>
+    <p><b>Tên Đơn Vị Tính:</b> @Model.TenDVT</p>
+</div>
+
+<div>
+    <a asp-action="Update" asp-route-id="@Model.MaDV">Sửa</a> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</div>

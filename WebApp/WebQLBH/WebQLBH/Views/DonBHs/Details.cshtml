@@ -1,0 +1,56 @@
+@model WebQLBH.Models.DonBH
+@{ ViewData["Title"] = "Chi Tiết Đơn Bán Hàng"; }
+<h2>Chi Tiết Đơn Bán Hàng #@Model.MaDBH</h2>
+<div>
+    <p><b>Ngày Đặt:</b> @Model.NgayDat.ToString("dd/MM/yyyy")</p>
+    <p><b>Ngày Giao:</b> @Model.NgayGiao?.ToString("dd/MM/yyyy")</p>
+    <p><b>Khách Hàng:</b> @(Model.KhachHang?.HoKH) @(Model.KhachHang?.TenKH)</p>
+    <p><b>Địa Chỉ Giao Hàng:</b> @Model.DCGH - @Model.XaPhuong?.TenXP</p>
+    <p><b>Nhân Viên Xử Lý:</b> @Model.NhanVien?.HoNV @Model.NhanVien?.TenNV</p>
+</div>
+<hr />
+<h4>Thêm Sản Phẩm Vào Đơn Bán</h4>
+<form asp-controller="CTBHs" asp-action="Create" method="post">
+    <input type="hidden" name="MaDBH" value="@Model.MaDBH" />
+    Sản phẩm: <select name="MaSP" asp-items="ViewBag.MaSP"></select>
+    Số lượng: <input type="number" name="SLB" value="1" min="1" style="width:70px" />
+    Đơn giá bán (để 0 tự lấy giá SP): <input type="number" name="DGB" value="0" min="0" style="width:110px" />
+    <button type="submit">Thêm</button>
+</form>
+<br />
+<table class="table">
+    <thead>
+        <tr>
+            <th>Sản Phẩm</th>
+            <th>Số Lượng Bán</th>
+            <th>Đơn Giá Bán</th>
+            <th>Thành Tiền</th>
+            <th>Thao Tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.CTBHs != null)
+        {
+            foreach (var ct in Model.CTBHs)
+            {
+                <tr>
+                    <td>@(ct.SanPham?.TenSP ?? ct.MaSP.ToString())</td>
+                    <td>@ct.SLB</td>
+                    <td>@ct.DGB.ToString("N0")</td>
+                    <td>@((ct.SLB * ct.DGB).ToString("N0"))</td>
+                    <td>
+                        <form asp-controller="CTBHs" asp-action="DeleteConfirms" method="post" style="display:inline">
+                            <input type="hidden" name="maDBH" value="@ct.MaDBH" />
+                            <input type="hidden" name="maSP" value="@ct.MaSP" />
+                            <button type="submit">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+<div>
+    <a asp-action="Update" asp-route-id="@Model.MaDBH">Sửa Đơn</a> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</div>

@@ -1,0 +1,58 @@
+@model WebQLBH.Models.NhanVien
+
+@{
+    ViewData["Title"] = "Thêm Mới Nhân Viên";
+}
+
+<h2>Thêm Mới Nhân Viên</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div>
+        <label>Họ Nhân Viên:</label><br />
+        <input asp-for="HoNV" />
+        <span asp-validation-for="HoNV"></span>
+    </div>
+    <br />
+    <div>
+        <label>Tên Nhân Viên:</label><br />
+        <input asp-for="TenNV" />
+        <span asp-validation-for="TenNV"></span>
+    </div>
+    <br />
+    <div>
+        <label>Điện Thoại:</label><br />
+        <input asp-for="DienThoai" />
+    </div>
+    <br />
+    <div>
+        <label>Email:</label><br />
+        <input asp-for="Email" />
+    </div>
+    <br />
+    <div>
+        <label>Tên Đăng Nhập:</label><br />
+        <input asp-for="TenDN" />
+        <span asp-validation-for="TenDN"></span>
+    </div>
+    <br />
+    <div>
+        <label>Mật Khẩu:</label><br />
+        <input asp-for="MatKhau" type="password" />
+        <span asp-validation-for="MatKhau"></span>
+    </div>
+    <br />
+    <div>
+        <label>Phòng Ban:</label><br />
+        <select asp-for="MaPB" asp-items="ViewBag.MaPB"></select>
+    </div>
+    <br />
+    <div>
+        <label>Ảnh Đại Diện:</label><br />
+        <input type="file" name="fileAnh" />
+    </div>
+    <br />
+    <div>
+        <button type="submit">Lưu</button> |
+        <a asp-action="Index">Quay Lại Danh Sách</a>
+    </div>
+</form>

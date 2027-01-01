@@ -1,0 +1,20 @@
+@model WebQLBH.Models.NhomSP
+
+@{
+    ViewData["Title"] = "Thêm Mới Nhóm Sản Phẩm";
+}
+
+<h2>Thêm Mới Nhóm Sản Phẩm</h2>
+
+<form asp-action="Create" method="post">
+    <div>
+        <label>Tên Nhóm Sản Phẩm:</label><br />
+        <input asp-for="TenNSP" />
+        <span asp-validation-for="TenNSP"></span>
+    </div>
+    <br />
+    <div>
+        <button type="submit">Lưu</button> |
+        <a asp-action="Index">Quay Lại Danh Sách</a>
+    </div>
+</form>

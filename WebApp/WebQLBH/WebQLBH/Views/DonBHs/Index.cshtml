@@ -1,0 +1,123 @@
+@model IEnumerable<WebQLBH.Models.DonBH>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Danh Sách Đơn Bán Hàng";
+    bool isAdmin = Context.Session.GetString("UserRole") == "Admin";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="h4 fw-bold mb-0">
+        <i class="bi bi-receipt-cutoff text-warning me-2"></i>Danh Sách Đơn Bán Hàng
+    </h2>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-sm text-white fw-semibold" style="background-color: #f97316;">
+            <i class="bi bi-plus-circle me-1"></i>Tạo Đơn Bán Hàng
+        </a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show py-2 small" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã ĐBH</th>
+                    <th>Ngày Đặt</th>
+                    <th>Ngày Giao</th>
+                    <th>Khách Hàng</th>
+                    <th>Địa Chỉ Giao</th>
+                    <th>Xã / Phường</th>
+                    <th>Nhân Viên</th>
+                    <th>Trạng Thái</th>
+                    <th class="text-end">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">Chưa có đơn bán hàng nào.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var badgeClass = item.TrangThai switch
+                        {
+                            "Chờ xác nhận" => "bg-warning text-dark",
+                            "Đã xác nhận" => "bg-info text-dark",
+                            "Đang giao hàng" => "bg-primary",
+                            "Đã giao thành công" => "bg-success",
+                            "Đã hủy" => "bg-danger",
+                            _ => "bg-secondary"
+                        };
+
+                        <tr>
+                            <td class="fw-bold">#@item.MaDBH</td>
+                            <td>@item.NgayDat.ToString("dd/MM/yyyy")</td>
+                            <td>@(item.NgayGiao?.ToString("dd/MM/yyyy") ?? "-")</td>
+                            <td>@(item.KhachHang != null ? $"{item.KhachHang.HoKH} {item.KhachHang.TenKH}" : item.MaKH.ToString())</td>
+                            <td>@item.DCGH</td>
+                            <td>@(item.XaPhuong?.TenXP ?? "-")</td>
+                            <td>@(item.NhanVien?.TenNV ?? "-")</td>
+                            <td>
+                                <span class="badge @badgeClass">@item.TrangThai</span>
+                                @if (item.TrangThai == "Đã hủy" && !string.IsNullOrWhiteSpace(item.LyDoHuy))
+                                {
+                                    <div class="text-danger mt-1" style="font-size: 0.75rem;">
+                                        Lý do: @item.LyDoHuy
+                                    </div>
+                                }
+                                else if (item.TrangThai != "Đã hủy")
+                                {
+                                    <form asp-action="CapNhatTrangThai" method="post" class="d-flex gap-1 mt-1">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.MaDBH" />
+                                        <select name="trangThai" class="form-select form-select-sm" style="width: 145px;">
+                                            <option value="Chờ xác nhận" selected="@(item.TrangThai == "Chờ xác nhận")">Chờ xác nhận</option>
+                                            <option value="Đã xác nhận" selected="@(item.TrangThai == "Đã xác nhận")">Đã xác nhận</option>
+                                            <option value="Đang giao hàng" selected="@(item.TrangThai == "Đang giao hàng")">Đang giao hàng</option>
+                                            <option value="Đã giao thành công" selected="@(item.TrangThai == "Đã giao thành công")">Đã giao thành công</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
+                                    </form>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@item.MaDBH" class="btn btn-sm btn-outline-secondary">
+                                    Chi Tiết &amp; SP
+                                </a>
+                                @if (isAdmin)
+                                {
+                                    <a asp-action="Update" asp-route-id="@item.MaDBH" class="btn btn-sm btn-outline-warning text-dark">
+                                        Sửa
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.MaDBH" class="btn btn-sm btn-outline-danger">
+                                        Xóa
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

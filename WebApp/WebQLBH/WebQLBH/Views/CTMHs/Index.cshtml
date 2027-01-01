@@ -1,0 +1,26 @@
+@model IEnumerable<WebQLBH.Models.CTMH>
+@{ ViewData["Title"] = "Chi Tiết Mua Hàng"; }
+<h2>Danh Sách Chi Tiết Mua Hàng</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Mã ĐMH</th>
+            <th>Sản Phẩm</th>
+            <th>Số Lượng Mua</th>
+            <th>Đơn Giá Mua</th>
+            <th>Thành Tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MaDMH</td>
+                <td>@(item.SanPham?.TenSP ?? item.MaSP.ToString())</td>
+                <td>@item.SLM</td>
+                <td>@item.DGM.ToString("N0")</td>
+                <td>@((item.SLM * item.DGM).ToString("N0"))</td>
+            </tr>
+        }
+    </tbody>
+</table>

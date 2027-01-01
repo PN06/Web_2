@@ -1,0 +1,124 @@
+@{
+    ViewData["Title"] = "Tổng Quan Quản Trị";
+    var isAdmin = Context.Session.GetString("UserRole") == "Admin";
+    var donBanMoi = ViewBag.DonBanMoiNhat as List<WebQLBH.Models.DonBH> ?? new List<WebQLBH.Models.DonBH>();
+    var spMoi = ViewBag.SanPhamMoiNhat as List<WebQLBH.Models.SanPham> ?? new List<WebQLBH.Models.SanPham>();
+    var tongTienTungDon = ViewBag.TongTienTungDon as Dictionary<byte, decimal> ?? new Dictionary<byte, decimal>();
+}
+
+<!-- 4 Thẻ thống kê nhanh -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="bg-white border rounded-3 p-3 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">DOANH THU BÁN HÀNG</div>
+                    <h4 class="fw-bold mb-0 mt-1" style="color:var(--brand-orange);">@(((decimal)(ViewBag.TongDoanhThu ?? 0m)).ToString("N0")) đ</h4>
+                </div>
+                <div class="rounded-circle bg-warning bg-opacity-10 p-3 text-warning">
+                    <i class="bi bi-currency-dollar fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="bg-white border rounded-3 p-3 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">ĐƠN BÁN HÀNG</div>
+                    <h4 class="fw-bold mb-0 mt-1">@ViewBag.TongDonBan</h4>
+                </div>
+                <div class="rounded-circle bg-primary bg-opacity-10 p-3 text-primary">
+                    <i class="bi bi-bag-check fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="bg-white border rounded-3 p-3 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">SẢN PHẨM</div>
+                    <h4 class="fw-bold mb-0 mt-1">@ViewBag.TongSanPham</h4>
+                </div>
+                <div class="rounded-circle bg-success bg-opacity-10 p-3 text-success">
+                    <i class="bi bi-box-seam fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="bg-white border rounded-3 p-3 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">KHÁCH HÀNG / NHÂN SỰ</div>
+                    <h4 class="fw-bold mb-0 mt-1">@ViewBag.TongKhachHang KH / @ViewBag.TongNhanVien NV</h4>
+                </div>
+                <div class="rounded-circle bg-info bg-opacity-10 p-3 text-info">
+                    <i class="bi bi-people fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Bảng đơn bán hàng mới nhất -->
+    <div class="col-lg-8">
+        <div class="bg-white border rounded-3 p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-receipt me-2 text-warning"></i>Đơn Bán Hàng Mới Nhất</h6>
+                <a asp-controller="DonBHs" asp-action="Index" class="btn btn-sm btn-outline-dark">Xem tất cả</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã ĐBH</th>
+                            <th>Ngày đặt</th>
+                            <th>Khách hàng</th>
+                            <th>NV phụ trách</th>
+                            <th class="text-end">Tổng tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in donBanMoi)
+                        {
+                            <tr>
+                                <td class="fw-bold">#@d.MaDBH</td>
+                                <td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
+                                <td>@(d.KhachHang != null ? $"{d.KhachHang.HoKH} {d.KhachHang.TenKH}" : $"KH #{d.MaKH}")</td>
+                                <td>@(d.NhanVien != null ? $"{d.NhanVien.HoNV} {d.NhanVien.TenNV}" : $"NV #{d.MaNV}")</td>
+                                <td class="text-end fw-bold" style="color:var(--brand-orange);">
+                                    @(tongTienTungDon.ContainsKey(d.MaDBH) ? tongTienTungDon[d.MaDBH].ToString("N0") : "0") đ
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sản phẩm mới -->
+    <div class="col-lg-4">
+        <div class="bg-white border rounded-3 p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-stars me-2 text-warning"></i>Sản Phẩm Mới</h6>
+                <a asp-controller="SanPham" asp-action="Index" class="btn btn-sm btn-outline-dark">Kho SP</a>
+            </div>
+            <ul class="list-group list-group-flush small">
+                @foreach (var sp in spMoi)
+                {
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-truncate me-2 fw-semibold">@sp.TenSP</span>
+                        <span class="badge bg-light text-dark border">@sp.DonGia.ToString("N0") đ</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,19 @@
+@model WebQLBH.Models.NhomSP
+
+@{
+    ViewData["Title"] = "Xóa Nhóm Sản Phẩm";
+}
+
+<h2>Xóa Nhóm Sản Phẩm</h2>
+
+<h3>Bạn có chắc chắn muốn xóa nhóm sản phẩm này không?</h3>
+<div>
+    <p><b>Mã Nhóm Sản Phẩm:</b> @Model.MaNSP</p>
+    <p><b>Tên Nhóm Sản Phẩm:</b> @Model.TenNSP</p>
+</div>
+
+<form asp-action="DeleteConfirms" method="post">
+    <input type="hidden" name="maNSP" value="@Model.MaNSP" />
+    <button type="submit">Xóa</button> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</form>

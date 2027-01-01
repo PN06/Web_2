@@ -1,0 +1,16 @@
+@model WebQLBH.Models.KhachHang
+@{ ViewData["Title"] = "Chi Tiết Khách Hàng"; }
+<h2>Chi Tiết Khách Hàng</h2>
+<div>
+    <p><b>Mã KH:</b> @Model.MaKH</p>
+    <p><b>Họ Tên:</b> @Model.HoKH @Model.TenKH</p>
+    <p><b>Điện Thoại:</b> @Model.DienThoai</p>
+    <p><b>Email:</b> @Model.Email</p>
+    <p><b>Địa Chỉ:</b> @Model.DiaChi</p>
+    <p><b>Xã / Phường:</b> @Model.XaPhuong?.TenXP</p>
+    <p><b>Tên Đăng Nhập:</b> @Model.TenDN</p>
+</div>
+<div>
+    <a asp-action="Update" asp-route-id="@Model.MaKH">Sửa</a> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</div>

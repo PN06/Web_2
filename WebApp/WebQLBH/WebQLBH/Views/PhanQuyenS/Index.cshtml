@@ -1,0 +1,25 @@
+@model IEnumerable<WebQLBH.Models.PhanQuyen>
+@{ ViewData["Title"] = "Danh Sách Phân Quyền"; }
+<h2>Danh Sách Phân Quyền</h2>
+<p><a asp-action="Create">Cấp Quyền Mới</a></p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nhân Viên</th>
+            <th>Quyền Được Cấp</th>
+            <th>Thao Tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@(item.NhanVien != null ? $"{item.NhanVien.HoNV} {item.NhanVien.TenNV}" : item.MaNV.ToString())</td>
+                <td>@(item.Quyen?.TenQuyen ?? item.MaQuyen.ToString())</td>
+                <td>
+                    @Html.ActionLink("Thu Hồi Quyền", "Delete", new { maQuyen = item.MaQuyen, maNV = item.MaNV })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

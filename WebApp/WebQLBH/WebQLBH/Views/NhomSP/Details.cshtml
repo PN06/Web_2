@@ -1,0 +1,17 @@
+@model WebQLBH.Models.NhomSP
+
+@{
+    ViewData["Title"] = "Chi Tiết Nhóm Sản Phẩm";
+}
+
+<h2>Chi Tiết Nhóm Sản Phẩm</h2>
+
+<div>
+    <p><b>Mã Nhóm Sản Phẩm:</b> @Model.MaNSP</p>
+    <p><b>Tên Nhóm Sản Phẩm:</b> @Model.TenNSP</p>
+</div>
+
+<div>
+    <a asp-action="Update" asp-route-id="@Model.MaNSP">Sửa</a> |
+    <a asp-action="Index">Quay Lại Danh Sách</a>
+</div>

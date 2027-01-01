@@ -1,0 +1,456 @@
+/* --- CUSTOMER LAYOUT STYLES --- */
+.customer-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bg-light);
+}
+
+.customer-main {
+    flex: 1;
+}
+
+/* Topbar */
+.c-topbar {
+    background-color: var(--brand-black);
+    color: #d4d4d4;
+    font-size: 0.8125rem;
+    padding: 6px 0;
+}
+
+    .c-topbar a {
+        color: #ffffff;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+        .c-topbar a:hover {
+            color: var(--brand-orange);
+        }
+
+.c-topbar-badge {
+    background-color: var(--brand-orange);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+/* Main Header */
+.c-header {
+    background-color: var(--bg-white);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    box-shadow: var(--shadow-sm);
+}
+
+.c-header-inner {
+    padding: 14px 0;
+}
+
+.c-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--brand-black);
+    font-weight: 800;
+    font-size: 1.45rem;
+    letter-spacing: -0.5px;
+}
+
+.c-logo-icon {
+    width: 40px;
+    height: 40px;
+    background-color: var(--brand-orange);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.c-logo span span {
+    color: var(--brand-orange);
+}
+
+/* Search Box */
+.c-search-form {
+    position: relative;
+    max-width: 540px;
+    width: 100%;
+}
+
+.c-search-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 48px 0 16px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+    background-color: var(--bg-light);
+}
+
+    .c-search-input:focus {
+        outline: none;
+        border-color: var(--brand-orange);
+        background-color: var(--bg-white);
+    }
+
+.c-search-btn {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    height: 34px;
+    width: 40px;
+    border: none;
+    background-color: var(--brand-orange);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+    .c-search-btn:hover {
+        background-color: var(--brand-orange-hover);
+    }
+
+/* Header Actions */
+.c-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+
+    .c-action-btn:hover {
+        background-color: var(--brand-orange-light);
+        color: var(--brand-orange);
+    }
+
+.c-cart-btn {
+    background-color: var(--brand-black);
+    color: #fff !important;
+    position: relative;
+}
+
+    .c-cart-btn:hover {
+        background-color: var(--brand-orange);
+    }
+
+.c-cart-badge {
+    background-color: var(--brand-orange);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+}
+
+.c-cart-btn:hover .c-cart-badge {
+    background-color: var(--brand-black);
+}
+
+/* Navigation Bar */
+.c-navbar {
+    background-color: var(--brand-orange);
+}
+
+.c-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.c-nav-link {
+    display: block;
+    padding: 11px 16px;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    transition: background-color 0.2s;
+    cursor: pointer;
+}
+
+    .c-nav-link:hover,
+    .c-nav-link.active,
+    .c-nav-item.is-open > .c-nav-link {
+        background-color: var(--brand-black);
+        color: #ffffff;
+    }
+
+        .c-nav-item.is-open > .c-nav-link i.bi-chevron-down {
+            display: inline-block;
+            transform: rotate(180deg);
+            transition: transform 0.2s ease;
+        }
+
+/* Dropdown / Mega Menu (chỉ mở khi có class .is-open) */
+.c-nav-item {
+    position: relative;
+}
+
+.c-mega-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 240px;
+    background-color: var(--bg-white);
+    box-shadow: var(--shadow-md);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    border-top: 3px solid var(--brand-black);
+    padding: 10px 0;
+    z-index: 1040;
+}
+
+.c-nav-item.is-open > .c-mega-menu {
+    display: block;
+}
+
+.c-mega-link {
+    display: block;
+    padding: 8px 18px;
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: all 0.15s;
+}
+
+    .c-mega-link:hover {
+        background-color: var(--brand-orange-light);
+        color: var(--brand-orange);
+        padding-left: 22px;
+    }
+
+/* Mega Menu Sản phẩm (Xổ dọc gọn gàng) */
+.c-mega-menu.c-mega-multi {
+    display: none;
+    min-width: 220px;
+    padding: 8px 0;
+    gap: 0;
+    flex-direction: column;
+}
+
+.c-has-mega.is-open > .c-mega-menu.c-mega-multi {
+    display: flex;
+}
+
+.c-mega-menu.c-mega-multi .c-mega-title {
+    display: block;
+    width: 100%;
+    text-align: left !important;
+    padding: 10px 18px;
+    margin: 0;
+    border: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--brand-orange);
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+    .c-mega-menu.c-mega-multi .c-mega-title:hover {
+        background-color: var(--brand-orange-light, #fff7ed);
+        color: #c2410c;
+        padding-left: 22px;
+    }
+
+/* Footer */
+.c-footer {
+    background-color: var(--brand-black);
+    color: #b3b3b3;
+    padding-top: 48px;
+    margin-top: 56px;
+    font-size: 0.88rem;
+}
+
+.c-footer-title {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    position: relative;
+    padding-bottom: 8px;
+}
+
+    .c-footer-title::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 36px;
+        height: 3px;
+        background-color: var(--brand-orange);
+    }
+
+.c-footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .c-footer-links li {
+        margin-bottom: 10px;
+    }
+
+    .c-footer-links a {
+        color: #b3b3b3;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+        .c-footer-links a:hover {
+            color: var(--brand-orange);
+        }
+
+.c-footer-bottom {
+    border-top: 1px solid #2e2e2e;
+    margin-top: 36px;
+    padding: 18px 0;
+    font-size: 0.82rem;
+    color: #888888;
+}
+
+/* Responsive cho Mobile (<768px) & iPad (768px - 991px) */
+@media (max-width: 991.98px) {
+    .c-nav-list {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+    }
+
+    .c-nav-link {
+        padding: 10px 12px;
+        border-radius: 8px;
+    }
+
+    .c-mega-menu {
+        position: static;
+        box-shadow: none;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
+        margin: 4px 0 8px 12px;
+        border-top: none;
+    }
+
+    .c-mega-link {
+        color: #fff;
+    }
+
+    .c-mega-menu.c-mega-multi {
+        min-width: 100%;
+        padding: 6px 0;
+    }
+
+        .c-mega-menu.c-mega-multi .c-mega-title {
+            color: #fff;
+            padding: 8px 16px;
+        }
+}
+
+@media (max-width: 575.98px) {
+    .c-header-inner {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .c-logo span {
+        font-size: 1.05rem;
+    }
+
+    .c-search-input {
+        font-size: 0.9rem;
+    }
+}
+
+/* --- LIVE SEARCH SUGGEST BOX (Nổi đè lên nền, không đẩy Header) --- */
+.c-search-form {
+    position: relative;
+}
+
+.c-search-suggest {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+    z-index: 1060;
+    max-height: 290px; /* Giới hạn chiều cao gọn gàng, có thanh cuộn */
+    overflow-y: auto;
+}
+
+.c-suggest-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    text-decoration: none;
+    color: #171717;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background-color 0.15s ease;
+}
+
+    .c-suggest-item:hover {
+        background-color: #fff7ed;
+    }
+
+.c-suggest-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid #e5e7eb;
+    flex-shrink: 0;
+}
+
+.c-suggest-name {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #171717;
+    line-height: 1.25;
+}
+
+.c-suggest-price {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--brand-orange, #f97316);
+}
+
+.c-suggest-more {
+    display: block;
+    text-align: center;
+    padding: 8px;
+    font-size: 0.8rem;
+    color: var(--brand-orange, #f97316);
+    text-decoration: none;
+    background-color: #fff7ed;
+    font-weight: 600;
+}
+
+    .c-suggest-more:hover {
+        text-decoration: underline;
+    }

@@ -1,0 +1,33 @@
+@model WebQLBH.Models.LoaiSP
+
+@{
+    ViewData["Title"] = "Cập Nhật Loại Sản Phẩm";
+}
+
+<h2>Cập Nhật Loại Sản Phẩm</h2>
+
+<form asp-action="Update" method="post">
+    <input type="hidden" asp-for="MaLSP" />
+
+    <div>
+        <label>Mã Loại Sản Phẩm: <b>@Model.MaLSP</b></label>
+    </div>
+    <br />
+
+    <div>
+        <label>Tên Loại Sản Phẩm:</label><br />
+        <input asp-for="TenLSP" />
+    </div>
+    <br />
+
+    <div>
+        <label>Nhóm Sản Phẩm:</label><br />
+        <select asp-for="MaNSP" asp-items="ViewBag.MaNSP"></select>
+    </div>
+    <br />
+
+    <div>
+        <button type="submit">Lưu Thay Đổi</button> |
+        <a asp-action="Index">Trở Về Danh Sách</a>
+    </div>
+</form>

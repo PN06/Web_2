@@ -1,0 +1,52 @@
+@{
+    Layout = "_AdminLayout";
+}
+
+@model IEnumerable<WebQLBH.Models.NhanVien>
+
+@{
+    ViewData["Title"] = "Danh Sách Nhân Viên";
+}
+
+<h2>Danh Sách Nhân Viên</h2>
+
+<p>
+    <a asp-action="Create">Thêm Mới</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.MaNV)</th>
+            <th>Ảnh</th>
+            <th>Họ Tên</th>
+            <th>@Html.DisplayNameFor(model => model.DienThoai)</th>
+            <th>@Html.DisplayNameFor(model => model.TenDN)</th>
+            <th>Phòng Ban</th>
+            <th>Thao Tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.MaNV)</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.AnhNV))
+                    {
+                        <img src="~/images/nhanvien/@item.AnhNV" width="50" />
+                    }
+                </td>
+                <td>@item.HoNV @item.TenNV</td>
+                <td>@Html.DisplayFor(modelItem => item.DienThoai)</td>
+                <td>@Html.DisplayFor(modelItem => item.TenDN)</td>
+                <td>@(item.PhongBan?.TenPB)</td>
+                <td>
+                    @Html.ActionLink("Sửa", "Update", new { id = item.MaNV }) |
+                    @Html.ActionLink("Chi Tiết", "Details", new { id = item.MaNV }) |
+                    @Html.ActionLink("Xóa", "Delete", new { id = item.MaNV })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

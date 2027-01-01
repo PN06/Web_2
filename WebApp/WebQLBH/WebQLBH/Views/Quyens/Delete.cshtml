@@ -1,0 +1,12 @@
+@model WebQLBH.Models.Quyen
+@{ ViewData["Title"] = "Xóa Quyền"; }
+<h2>Xóa Quyền</h2>
+<h3>Bạn có chắc chắn muốn xóa quyền này không?</h3>
+<div>
+    <p><b>Mã Quyền:</b> @Model.MaQuyen</p>
+    <p><b>Tên Quyền:</b> @Model.TenQuyen</p>
+</div>
+<form asp-action="DeleteConfirms" method="post">
+    <input type="hidden" name="maQuyen" value="@Model.MaQuyen" />
+    <button type="submit">Xóa</button> | <a asp-action="Index">Quay Lại Danh Sách</a>
+</form>

@@ -1,0 +1,55 @@
+@model List<WebQLBH.Models.SanPham>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = ViewBag.TieuDe ?? "Cửa Hàng Sản Phẩm";
+    var dsNhom = ViewBag.DanhSachNhom as List<WebQLBH.Models.NhomSP> ?? new List<WebQLBH.Models.NhomSP>();
+    byte? nhomDangChon = ViewBag.NhomDangChon;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-card.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <!-- Thanh lọc nhanh theo nhóm -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
+        <h4 class="fw-bold mb-0">
+            @ViewBag.TieuDe
+            <span class="text-muted fs-6">(@Model.Count sản phẩm)</span>
+        </h4>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Shop" asp-action="Index"
+               class="btn btn-sm @(nhomDangChon == null ? "text-white fw-bold" : "btn-outline-dark")"
+               style="@(nhomDangChon == null ? "background-color:var(--brand-orange);" : "")">
+                Tất cả
+            </a>
+            @foreach (var n in dsNhom)
+            {
+                <a asp-controller="Shop" asp-action="Index" asp-route-nhom="@n.MaNSP"
+                   class="btn btn-sm @(nhomDangChon == n.MaNSP ? "text-white fw-bold" : "btn-outline-dark")"
+                   style="@(nhomDangChon == n.MaNSP ? "background-color:var(--brand-orange);" : "")">
+                    @n.TenNSP
+                </a>
+            }
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="bg-white border rounded-3 p-5 text-center">
+            <p class="text-muted mb-2">Không tìm thấy sản phẩm phù hợp.</p>
+            <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-outline-dark">Xem tất cả sản phẩm</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-2 g-md-3">
+            @foreach (var sp in Model)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <partial name="_ProductCard" model="sp" />
+                </div>
+            }
+        </div>
+    }
+</div>

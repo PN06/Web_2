@@ -1,0 +1,303 @@
+/* --- HOME PAGE STYLES --- */
+.hero-banner {
+    background: linear-gradient(120deg, #171717 0%, #262626 60%, #3a2312 100%);
+    border-radius: var(--radius-lg);
+    padding: 48px 44px;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.hero-tag {
+    display: inline-block;
+    background-color: rgba(244, 123, 32, 0.2);
+    border: 1px solid var(--brand-orange);
+    color: var(--brand-orange);
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 16px;
+}
+
+.hero-title {
+    font-size: 2.35rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 16px;
+}
+
+    .hero-title span {
+        color: var(--brand-orange);
+    }
+
+.hero-desc {
+    color: #d4d4d4;
+    font-size: 1rem;
+    max-width: 540px;
+    margin-bottom: 28px;
+}
+
+.hero-cta-primary {
+    background-color: var(--brand-orange);
+    color: #ffffff;
+    font-weight: 700;
+    padding: 12px 26px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s;
+}
+
+    .hero-cta-primary:hover {
+        background-color: var(--brand-orange-hover);
+        color: #ffffff;
+    }
+
+.hero-cta-secondary {
+    border: 1px solid #525252;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+    .hero-cta-secondary:hover {
+        border-color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+    }
+
+/* Service Highlights */
+.service-strip {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.service-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.service-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background-color: var(--brand-orange-light);
+    color: var(--brand-orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+/* Section Headers */
+.section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    position: relative;
+}
+
+.section-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin: 0;
+    color: var(--brand-black);
+    position: relative;
+}
+
+    .section-title::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -14px;
+        width: 72px;
+        height: 3px;
+        background-color: var(--brand-orange);
+    }
+
+.section-more {
+    color: var(--brand-orange);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+    .section-more:hover {
+        text-decoration: underline;
+    }
+
+/* Promo Banner */
+.promo-banner {
+    background-color: var(--brand-black);
+    border-radius: var(--radius-lg);
+    padding: 32px 36px;
+    color: #ffffff;
+    border-left: 6px solid var(--brand-orange);
+}
+
+/* Brand Pills */
+.brand-card {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    color: var(--brand-black);
+    display: block;
+    transition: all 0.2s;
+}
+
+    .brand-card:hover {
+        border-color: var(--brand-orange);
+        color: var(--brand-orange);
+    }
+
+/* Slider 4 Banner chạy vòng */
+.hero-slide-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 250px;
+    padding: 2rem 1.5rem 2.75rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: background 0.25s ease;
+}
+
+    .hero-slide-card:hover {
+        background: rgba(255, 255, 255, 0.09);
+    }
+
+#heroBrandCarousel .carousel-indicators [data-bs-target] {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+#heroBrandCarousel .carousel-indicators .active {
+    background-color: var(--brand-orange);
+    width: 22px;
+    border-radius: 4px;
+}
+
+/* Product Card Responsive Helpers */
+.product-card-img-wrap {
+    height: 200px;
+}
+
+.product-card-title {
+    min-height: 2.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.95rem;
+}
+
+/* --- RESPONSIVE: TABLET / IPAD (< 768px) --- */
+@media (max-width: 767.98px) {
+    .hero-banner {
+        padding: 32px 24px;
+    }
+
+    .hero-title {
+        font-size: 1.7rem;
+    }
+
+    .promo-banner {
+        padding: 24px 20px;
+    }
+}
+
+/* --- RESPONSIVE: ĐIỆN THOẠI (< 576px) --- */
+@media (max-width: 575.98px) {
+    .hero-banner {
+        padding: 22px 16px;
+    }
+
+    .hero-title {
+        font-size: 1.45rem;
+        line-height: 1.25;
+    }
+
+    .hero-desc {
+        font-size: 0.88rem;
+        margin-bottom: 20px;
+    }
+
+    .hero-cta-primary,
+    .hero-cta-secondary {
+        padding: 10px 16px;
+        font-size: 0.88rem;
+    }
+
+    .hero-slide-card {
+        min-height: 190px;
+        padding: 1.25rem 1rem 2.25rem;
+    }
+
+    .service-strip {
+        padding: 12px;
+    }
+
+    .service-item {
+        gap: 8px;
+    }
+
+    .service-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1.05rem;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+    }
+
+    .section-more {
+        font-size: 0.82rem;
+    }
+
+    .product-card-img-wrap {
+        height: 145px;
+    }
+
+    .product-card-title {
+        font-size: 0.85rem;
+        min-height: 2.3rem;
+    }
+
+    .brand-card {
+        padding: 12px 6px;
+        font-size: 0.9rem;
+    }
+}
