@@ -1,0 +1,6 @@
+# File do Visual Studio và lệnh build tự tạo
+.vs/
+bin/
+obj/
+*.user
+*.suo
