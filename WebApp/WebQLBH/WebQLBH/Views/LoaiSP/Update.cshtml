@@ -4,30 +4,28 @@
     ViewData["Title"] = "Cập Nhật Loại Sản Phẩm";
 }
 
-<h2>Cập Nhật Loại Sản Phẩm</h2>
+<h1 class="h4 fw-bold mb-3">Cập Nhật Loại Sản Phẩm</h1>
 
-<form asp-action="Update" method="post">
+<form asp-action="Update" method="post" class="a-card a-form">
+    <div asp-validation-summary="All" class="text-danger small"></div>
     <input type="hidden" asp-for="MaLSP" />
 
     <div>
-        <label>Mã Loại Sản Phẩm: <b>@Model.MaLSP</b></label>
+        <label class="form-label small fw-semibold">Mã Loại Sản Phẩm: <b>@Model.MaLSP</b></label>
     </div>
-    <br />
 
     <div>
-        <label>Tên Loại Sản Phẩm:</label><br />
-        <input asp-for="TenLSP" />
+        <label class="form-label small fw-semibold">Tên Loại Sản Phẩm:</label>
+        <input class="form-control" asp-for="TenLSP" />
     </div>
-    <br />
 
     <div>
-        <label>Nhóm Sản Phẩm:</label><br />
-        <select asp-for="MaNSP" asp-items="ViewBag.MaNSP"></select>
+        <label class="form-label small fw-semibold">Nhóm Sản Phẩm:</label>
+        <select class="form-select" asp-for="MaNSP" asp-items="ViewBag.MaNSP"></select>
     </div>
-    <br />
 
     <div>
-        <button type="submit">Lưu Thay Đổi</button> |
-        <a asp-action="Index">Trở Về Danh Sách</a>
+        <button type="submit" class="btn btn-sports">Lưu Thay Đổi</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Trở Về Danh Sách</a>
     </div>
 </form>

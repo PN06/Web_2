@@ -1,96 +1,98 @@
 @{
     var isAdmin = Context.Session.GetString("UserRole") == "Admin";
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentController = ViewContext.ActionDescriptor.RouteValues["controller"] ?? "";
 }
 
 <aside class="a-sidebar" id="adminSidebar">
-    <div class="a-sidebar-header">
-        <a asp-controller="Admin" asp-action="Index" class="a-brand">
-            <div class="a-brand-icon"><i class="bi bi-trophy-fill"></i></div>
-            <span>SMASH<span class="text-warning">PRO</span></span>
-        </a>
-    </div>
+    <a asp-controller="Admin" asp-action="Index" class="a-sidebar-brand">
+        <span class="a-brand-badge"><i class="bi bi-trophy-fill"></i></span>
+        <span class="a-brand-text">SMASH<span class="text-warning">PRO</span></span>
+    </a>
 
     <div class="a-sidebar-menu">
-        <div class="a-menu-label">TỔNG QUAN</div>
-        <a asp-controller="Admin" asp-action="Index" class="a-menu-item @(currentController == "Admin" ? "active" : "")">
+        <div class="a-nav-group-title">TỔNG QUAN</div>
+        <a title="Dashboard" asp-controller="Admin" asp-action="Index" class="a-nav-link @(currentController == "Admin" ? "active" : "")">
             <i class="bi bi-speedometer2"></i>
-            <span>Dashboard</span>
+            <span class="a-nav-text">Dashboard</span>
         </a>
 
-        <div class="a-menu-label">BÁN HÀNG &amp; KHÁCH HÀNG</div>
-        <a asp-controller="DonBHs" asp-action="Index" class="a-menu-item @(currentController == "DonBHs" ? "active" : "")">
+        <div class="a-nav-group-title">BÁN HÀNG &amp; KHÁCH HÀNG</div>
+        <a title="Đơn bán hàng" asp-controller="DonBHs" asp-action="Index" class="a-nav-link @(currentController == "DonBHs" ? "active" : "")">
             <i class="bi bi-bag-check"></i>
-            <span>Đơn bán hàng</span>
+            <span class="a-nav-text">Đơn bán hàng</span>
         </a>
-        <a asp-controller="KhachHangs" asp-action="Index" class="a-menu-item @(currentController == "KhachHangs" ? "active" : "")">
+        <a title="Khách hàng" asp-controller="KhachHangs" asp-action="Index" class="a-nav-link @(currentController == "KhachHangs" ? "active" : "")">
             <i class="bi bi-people"></i>
-            <span>Khách hàng</span>
+            <span class="a-nav-text">Khách hàng</span>
         </a>
-        <a asp-controller="SanPham" asp-action="Index" class="a-menu-item @(currentController == "SanPham" ? "active" : "")">
+        <a title="Sản phẩm" asp-controller="SanPham" asp-action="Index" class="a-nav-link @(currentController == "SanPham" ? "active" : "")">
             <i class="bi bi-box-seam"></i>
-            <span>Sản phẩm</span>
+            <span class="a-nav-text">Sản phẩm</span>
+        </a>
+        <a title="Voucher" asp-controller="Voucher" asp-action="Index" class="a-nav-link @(currentController == "Voucher" ? "active" : "")">
+            <i class="bi bi-ticket-perforated"></i>
+            <span class="a-nav-text">Voucher</span>
         </a>
 
         @if (isAdmin)
         {
-            <div class="a-menu-label">KHO HÀNG &amp; DANH MỤC</div>
-            <a asp-controller="DonMHs" asp-action="Index" class="a-menu-item @(currentController == "DonMHs" ? "active" : "")">
+            <div class="a-nav-group-title">KHO HÀNG &amp; DANH MỤC</div>
+            <a title="Đơn mua hàng" asp-controller="DonMHs" asp-action="Index" class="a-nav-link @(currentController == "DonMHs" ? "active" : "")">
                 <i class="bi bi-truck"></i>
-                <span>Đơn mua hàng</span>
+                <span class="a-nav-text">Đơn mua hàng</span>
             </a>
-            <a asp-controller="NhaCCs" asp-action="Index" class="a-menu-item @(currentController == "NhaCCs" ? "active" : "")">
+            <a title="Nhà cung cấp" asp-controller="NhaCCs" asp-action="Index" class="a-nav-link @(currentController == "NhaCCs" ? "active" : "")">
                 <i class="bi bi-building"></i>
-                <span>Nhà cung cấp</span>
+                <span class="a-nav-text">Nhà cung cấp</span>
             </a>
-            <a asp-controller="NhomSP" asp-action="Index" class="a-menu-item @(currentController == "NhomSP" ? "active" : "")">
+            <a title="Nhóm sản phẩm" asp-controller="NhomSP" asp-action="Index" class="a-nav-link @(currentController == "NhomSP" ? "active" : "")">
                 <i class="bi bi-grid"></i>
-                <span>Nhóm sản phẩm</span>
+                <span class="a-nav-text">Nhóm sản phẩm</span>
             </a>
-            <a asp-controller="LoaiSP" asp-action="Index" class="a-menu-item @(currentController == "LoaiSP" ? "active" : "")">
+            <a title="Loại sản phẩm" asp-controller="LoaiSP" asp-action="Index" class="a-nav-link @(currentController == "LoaiSP" ? "active" : "")">
                 <i class="bi bi-tags"></i>
-                <span>Loại sản phẩm</span>
+                <span class="a-nav-text">Loại sản phẩm</span>
             </a>
-            <a asp-controller="DonViTinh" asp-action="Index" class="a-menu-item @(currentController == "DonViTinh" ? "active" : "")">
+            <a title="Đơn vị tính" asp-controller="DonViTinh" asp-action="Index" class="a-nav-link @(currentController == "DonViTinh" ? "active" : "")">
                 <i class="bi bi-rulers"></i>
-                <span>Đơn vị tính</span>
+                <span class="a-nav-text">Đơn vị tính</span>
             </a>
 
-            <div class="a-menu-label">QUẢN TRỊ HỆ THỐNG</div>
-            <a asp-controller="NhanViens" asp-action="Index" class="a-menu-item @(currentController == "NhanViens" ? "active" : "")">
+            <div class="a-nav-group-title">QUẢN TRỊ HỆ THỐNG</div>
+            <a title="Nhân viên" asp-controller="NhanViens" asp-action="Index" class="a-nav-link @(currentController == "NhanViens" ? "active" : "")">
                 <i class="bi bi-person-badge"></i>
-                <span>Nhân viên</span>
+                <span class="a-nav-text">Nhân viên</span>
             </a>
-            <a asp-controller="PhongBans" asp-action="Index" class="a-menu-item @(currentController == "PhongBans" ? "active" : "")">
+            <a title="Phòng ban" asp-controller="PhongBans" asp-action="Index" class="a-nav-link @(currentController == "PhongBans" ? "active" : "")">
                 <i class="bi bi-diagram-3"></i>
-                <span>Phòng ban</span>
+                <span class="a-nav-text">Phòng ban</span>
             </a>
-            <a asp-controller="Quyens" asp-action="Index" class="a-menu-item @(currentController == "Quyens" ? "active" : "")">
+            <a title="Quyền hệ thống" asp-controller="Quyens" asp-action="Index" class="a-nav-link @(currentController == "Quyens" ? "active" : "")">
                 <i class="bi bi-shield-lock"></i>
-                <span>Quyền hệ thống</span>
+                <span class="a-nav-text">Quyền hệ thống</span>
             </a>
-            <a asp-controller="PhanQuyens" asp-action="Index" class="a-menu-item @(currentController == "PhanQuyens" ? "active" : "")">
+            <a title="Phân quyền nhân viên" asp-controller="PhanQuyens" asp-action="Index" class="a-nav-link @(currentController == "PhanQuyens" ? "active" : "")">
                 <i class="bi bi-person-check"></i>
-                <span>Phân quyền nhân viên</span>
+                <span class="a-nav-text">Phân quyền nhân viên</span>
             </a>
-            <a asp-controller="Tinhs" asp-action="Index" class="a-menu-item @(currentController == "Tinhs" ? "active" : "")">
+            <a title="Tỉnh / Thành phố" asp-controller="Tinhs" asp-action="Index" class="a-nav-link @(currentController == "Tinhs" ? "active" : "")">
                 <i class="bi bi-geo-alt"></i>
-                <span>Tỉnh / Thành phố</span>
+                <span class="a-nav-text">Tỉnh / Thành phố</span>
             </a>
-            <a asp-controller="XaPhuongs" asp-action="Index" class="a-menu-item @(currentController == "XaPhuongs" ? "active" : "")">
+            <a title="Xã / Phường" asp-controller="XaPhuongs" asp-action="Index" class="a-nav-link @(currentController == "XaPhuongs" ? "active" : "")">
                 <i class="bi bi-pin-map"></i>
-                <span>Xã / Phường</span>
+                <span class="a-nav-text">Xã / Phường</span>
             </a>
         }
 
-        <div class="a-menu-label">CỬA HÀNG</div>
-        <a asp-controller="Home" asp-action="Index" class="a-menu-item">
+        <div class="a-nav-group-title">CỬA HÀNG</div>
+        <a title="Xem trang bán hàng" asp-controller="Home" asp-action="Index" class="a-nav-link">
             <i class="bi bi-shop"></i>
-            <span>Xem trang bán hàng</span>
+            <span class="a-nav-text">Xem trang bán hàng</span>
         </a>
-        <a asp-controller="Account" asp-action="Logout" class="a-menu-item text-danger">
+        <a title="Đăng xuất" href="#" class="a-nav-link" data-bs-toggle="modal" data-bs-target="#adminLogoutModal">
             <i class="bi bi-box-arrow-right"></i>
-            <span>Đăng xuất</span>
+            <span class="a-nav-text">Đăng xuất</span>
         </a>
     </div>
 </aside>

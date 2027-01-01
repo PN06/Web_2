@@ -4,11 +4,11 @@
     ViewData["Title"] = "Xóa Loại Sản Phẩm";
 }
 
-<h2>Xóa Loại Sản Phẩm</h2>
+<h1 class="h4 fw-bold mb-3">Xóa Loại Sản Phẩm</h1>
 
-<h3>Bạn có chắc chắn muốn xóa mục này không?</h3>
+<p class="text-danger fw-semibold">Bạn có chắc chắn muốn xóa mục này không?</p>
 
-<div>
+<div class="a-card mb-3">
     <p><b>Mã Loại Sản Phẩm:</b> @Model.MaLSP</p>
     <p><b>Tên Loại Sản Phẩm:</b> @Model.TenLSP</p>
     <p><b>Tên Nhóm Sản Phẩm:</b> @Model.NhomSP?.TenNSP</p>
@@ -16,6 +16,6 @@
 
 <form asp-action="DeleteConfirms" method="post">
     <input type="hidden" name="maLSP" value="@Model.MaLSP" />
-    <button type="submit">Xóa</button> |
-    <a asp-action="Index">Quay Lại Danh Sách</a>
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
 </form>

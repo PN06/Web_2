@@ -12,7 +12,7 @@ namespace WebQLBH.Controllers
         private readonly AppDbContext _context;
         public CTBHsController(AppDbContext context) => _context = context;
 
-        public IActionResult Index(byte? maDBH)
+        public IActionResult Index(int? maDBH)
         {
             if (maDBH.HasValue)
             {
@@ -48,7 +48,7 @@ namespace WebQLBH.Controllers
 
         [HttpPost]
         [RoleAuthorize("Admin")]
-        public IActionResult DeleteConfirms(byte maDBH, byte maSP)
+        public IActionResult DeleteConfirms(int maDBH, byte maSP)
         {
             _context.CTBH_Xoa(maDBH, maSP);
             return RedirectToAction("Details", "DonBHs", new { id = maDBH });

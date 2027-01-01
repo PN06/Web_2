@@ -167,7 +167,13 @@
                             </div>
                         </li>
 
-                        @if (userRole == "Customer")
+                        @if (string.IsNullOrEmpty(userRole))
+                        {
+                            <li class="c-nav-item">
+                                <a class="c-nav-link" asp-controller="Cart" asp-action="TraCuu">TRA CỨU ĐƠN</a>
+                            </li>
+                        }
+                        else if (userRole == "Customer")
                         {
                             <li class="c-nav-item">
                                 <a class="c-nav-link" asp-controller="Cart" asp-action="MyOrders">ĐƠN MUA CỦA TÔI</a>

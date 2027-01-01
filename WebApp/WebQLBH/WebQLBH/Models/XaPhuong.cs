@@ -8,7 +8,7 @@ namespace WebQLBH.Models
     {
         [Key]
         [Display(Name = "Mã xã/phường")]
-        public byte MaXP { get; set; }
+        public int MaXP { get; set; }
 
         [Required(ErrorMessage = "Tên xã/phường không được để trống")]
         [StringLength(50)]

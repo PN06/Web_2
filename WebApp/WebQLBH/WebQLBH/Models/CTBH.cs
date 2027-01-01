@@ -8,7 +8,7 @@ namespace WebQLBH.Models
     public class CTBH
     {
         [Display(Name = "Mã đơn bán hàng")]
-        public byte MaDBH { get; set; }
+        public int MaDBH { get; set; }
 
         [Display(Name = "Mã sản phẩm")]
         public byte MaSP { get; set; }

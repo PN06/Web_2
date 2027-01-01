@@ -4,55 +4,44 @@
     ViewData["Title"] = "Thêm Mới Nhân Viên";
 }
 
-<h2>Thêm Mới Nhân Viên</h2>
+<h1 class="h4 fw-bold mb-3">Thêm Mới Nhân Viên</h1>
 
-<form asp-action="Create" method="post" enctype="multipart/form-data">
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="a-card a-form">
+    <div asp-validation-summary="All" class="text-danger small"></div>
     <div>
-        <label>Họ Nhân Viên:</label><br />
-        <input asp-for="HoNV" />
-        <span asp-validation-for="HoNV"></span>
+        <label class="form-label small fw-semibold">Họ Nhân Viên:</label>
+        <input class="form-control" asp-for="HoNV" />
     </div>
-    <br />
     <div>
-        <label>Tên Nhân Viên:</label><br />
-        <input asp-for="TenNV" />
-        <span asp-validation-for="TenNV"></span>
+        <label class="form-label small fw-semibold">Tên Nhân Viên:</label>
+        <input class="form-control" asp-for="TenNV" />
     </div>
-    <br />
     <div>
-        <label>Điện Thoại:</label><br />
-        <input asp-for="DienThoai" />
+        <label class="form-label small fw-semibold">Điện Thoại:</label>
+        <input class="form-control" asp-for="DienThoai" />
     </div>
-    <br />
     <div>
-        <label>Email:</label><br />
-        <input asp-for="Email" />
+        <label class="form-label small fw-semibold">Email:</label>
+        <input class="form-control" asp-for="Email" />
     </div>
-    <br />
     <div>
-        <label>Tên Đăng Nhập:</label><br />
-        <input asp-for="TenDN" />
-        <span asp-validation-for="TenDN"></span>
+        <label class="form-label small fw-semibold">Tên Đăng Nhập:</label>
+        <input class="form-control" asp-for="TenDN" />
     </div>
-    <br />
     <div>
-        <label>Mật Khẩu:</label><br />
-        <input asp-for="MatKhau" type="password" />
-        <span asp-validation-for="MatKhau"></span>
+        <label class="form-label small fw-semibold">Mật Khẩu:</label>
+        <input class="form-control" asp-for="MatKhau" type="password" />
     </div>
-    <br />
     <div>
-        <label>Phòng Ban:</label><br />
-        <select asp-for="MaPB" asp-items="ViewBag.MaPB"></select>
+        <label class="form-label small fw-semibold">Phòng Ban:</label>
+        <select class="form-select" asp-for="MaPB" asp-items="ViewBag.MaPB"></select>
     </div>
-    <br />
     <div>
-        <label>Ảnh Đại Diện:</label><br />
-        <input type="file" name="fileAnh" />
+        <label class="form-label small fw-semibold">Ảnh Đại Diện:</label>
+        <input class="form-control" type="file" name="fileAnh" />
     </div>
-    <br />
     <div>
-        <button type="submit">Lưu</button> |
-        <a asp-action="Index">Quay Lại Danh Sách</a>
+        <button type="submit" class="btn btn-sports">Lưu</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
     </div>
 </form>

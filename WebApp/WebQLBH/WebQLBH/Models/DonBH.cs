@@ -8,7 +8,7 @@ namespace WebQLBH.Models
     {
         [Key]
         [Display(Name = "Mã đơn bán hàng")]
-        public byte MaDBH { get; set; }
+        public int MaDBH { get; set; }
 
         [Required]
         [Display(Name = "Ngày đặt")]
@@ -23,7 +23,7 @@ namespace WebQLBH.Models
 
         [Required]
         [Display(Name = "Xã/Phường giao")]
-        public byte MaXP { get; set; }
+        public int MaXP { get; set; }
 
         [Required]
         [Display(Name = "Nhân viên duyệt")]
@@ -31,7 +31,7 @@ namespace WebQLBH.Models
 
         [Required]
         [Display(Name = "Khách hàng")]
-        public byte MaKH { get; set; }
+        public int MaKH { get; set; }
 
         [ForeignKey("MaXP")]
         public virtual XaPhuong? XaPhuong { get; set; }

@@ -1,8 +1,9 @@
 @model IEnumerable<WebQLBH.Models.PhanQuyen>
 @{ ViewData["Title"] = "Danh Sách Phân Quyền"; }
-<h2>Danh Sách Phân Quyền</h2>
-<p><a asp-action="Create">Cấp Quyền Mới</a></p>
-<table class="table">
+<h1 class="h4 fw-bold mb-3">Danh Sách Phân Quyền</h1>
+<p><a asp-action="Create" class="btn btn-sports">Cấp Quyền Mới</a></p>
+<div class="a-card table-responsive">
+<table class="table table-hover align-middle mb-0">
     <thead>
         <tr>
             <th>Nhân Viên</th>
@@ -17,9 +18,10 @@
                 <td>@(item.NhanVien != null ? $"{item.NhanVien.HoNV} {item.NhanVien.TenNV}" : item.MaNV.ToString())</td>
                 <td>@(item.Quyen?.TenQuyen ?? item.MaQuyen.ToString())</td>
                 <td>
-                    @Html.ActionLink("Thu Hồi Quyền", "Delete", new { maQuyen = item.MaQuyen, maNV = item.MaNV })
+                    @Html.ActionLink("Thu Hồi Quyền", "Delete", new { maQuyen = item.MaQuyen, maNV = item.MaNV }, new { @class = "btn btn-sm btn-outline-danger" })
                 </td>
             </tr>
         }
     </tbody>
 </table>
+</div>

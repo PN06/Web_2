@@ -1,10 +1,11 @@
 @model WebQLBH.Models.DonMH
 @{ ViewData["Title"] = "Tạo Đơn Mua Hàng"; }
-<h2>Tạo Đơn Mua Hàng</h2>
-<form asp-action="Create" method="post">
-    <div><label>Ngày Đặt:</label><br /><input asp-for="NgayDat" type="date" /></div><br />
-    <div><label>Ngày Giao:</label><br /><input asp-for="NgayGiao" type="date" /></div><br />
-    <div><label>Nhân Viên Lập:</label><br /><select asp-for="MaNV" asp-items="ViewBag.MaNV"></select></div><br />
-    <div><label>Nhà Cung Cấp:</label><br /><select asp-for="MaNCC" asp-items="ViewBag.MaNCC"></select></div><br />
-    <div><button type="submit">Lưu & Chọn Mặt Hàng</button> | <a asp-action="Index">Quay Lại Danh Sách</a></div>
+<h1 class="h4 fw-bold mb-3">Tạo Đơn Mua Hàng</h1>
+<form asp-action="Create" method="post" class="a-card a-form">
+    <div asp-validation-summary="All" class="text-danger small"></div>
+    <div><label class="form-label small fw-semibold">Ngày Đặt:</label><input class="form-control" asp-for="NgayDat" type="date" /></div>
+    <div><label class="form-label small fw-semibold">Ngày Giao:</label><input class="form-control" asp-for="NgayGiao" type="date" /></div>
+    <div><label class="form-label small fw-semibold">Nhân Viên Lập:</label><select class="form-select" asp-for="MaNV" asp-items="ViewBag.MaNV"></select></div>
+    <div><label class="form-label small fw-semibold">Nhà Cung Cấp:</label><select class="form-select" asp-for="MaNCC" asp-items="ViewBag.MaNCC"></select></div>
+    <div><button type="submit" class="btn btn-sports">Lưu & Chọn Mặt Hàng</button> <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a></div>
 </form>

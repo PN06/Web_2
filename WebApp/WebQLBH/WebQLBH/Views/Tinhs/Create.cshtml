@@ -4,17 +4,16 @@
     ViewData["Title"] = "Thêm Mới Tỉnh";
 }
 
-<h2>Thêm Mới Tỉnh</h2>
+<h1 class="h4 fw-bold mb-3">Thêm Mới Tỉnh</h1>
 
-<form asp-action="Create" method="post">
+<form asp-action="Create" method="post" class="a-card a-form">
+    <div asp-validation-summary="All" class="text-danger small"></div>
     <div>
-        <label>Tên Tỉnh:</label><br />
-        <input asp-for="TenTinh" />
-        <span asp-validation-for="TenTinh"></span>
+        <label class="form-label small fw-semibold">Tên Tỉnh:</label>
+        <input class="form-control" asp-for="TenTinh" />
     </div>
-    <br />
     <div>
-        <button type="submit">Lưu</button> |
-        <a asp-action="Index">Quay Lại Danh Sách</a>
+        <button type="submit" class="btn btn-sports">Lưu</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
     </div>
 </form>

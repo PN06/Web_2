@@ -4,14 +4,14 @@
     ViewData["Title"] = "Chi Tiết Nhóm Sản Phẩm";
 }
 
-<h2>Chi Tiết Nhóm Sản Phẩm</h2>
+<h1 class="h4 fw-bold mb-3">Chi Tiết Nhóm Sản Phẩm</h1>
 
-<div>
+<div class="a-card mb-3">
     <p><b>Mã Nhóm Sản Phẩm:</b> @Model.MaNSP</p>
     <p><b>Tên Nhóm Sản Phẩm:</b> @Model.TenNSP</p>
 </div>
 
 <div>
-    <a asp-action="Update" asp-route-id="@Model.MaNSP">Sửa</a> |
-    <a asp-action="Index">Quay Lại Danh Sách</a>
+    <a asp-action="Update" asp-route-id="@Model.MaNSP" class="btn btn-sports">Sửa</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
 </div>

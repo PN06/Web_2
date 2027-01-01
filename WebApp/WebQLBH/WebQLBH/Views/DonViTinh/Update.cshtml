@@ -4,21 +4,20 @@
     ViewData["Title"] = "Cập Nhật Đơn Vị Tính";
 }
 
-<h2>Cập Nhật Đơn Vị Tính</h2>
+<h1 class="h4 fw-bold mb-3">Cập Nhật Đơn Vị Tính</h1>
 
-<form asp-action="Update" method="post">
+<form asp-action="Update" method="post" class="a-card a-form">
+    <div asp-validation-summary="All" class="text-danger small"></div>
     <input type="hidden" asp-for="MaDV" />
     <div>
-        <label>Mã Đơn Vị Tính: <b>@Model.MaDV</b></label>
+        <label class="form-label small fw-semibold">Mã Đơn Vị Tính: <b>@Model.MaDV</b></label>
     </div>
-    <br />
     <div>
-        <label>Tên Đơn Vị Tính:</label><br />
-        <input asp-for="TenDVT" />
+        <label class="form-label small fw-semibold">Tên Đơn Vị Tính:</label>
+        <input class="form-control" asp-for="TenDVT" />
     </div>
-    <br />
     <div>
-        <button type="submit">Lưu Thay Đổi</button> | 
-        <a asp-action="Index">Quay Lại Danh Sách</a>
+        <button type="submit" class="btn btn-sports">Lưu Thay Đổi</button> 
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
     </div>
 </form>

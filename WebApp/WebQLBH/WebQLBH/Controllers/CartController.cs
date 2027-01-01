@@ -180,7 +180,7 @@ namespace WebQLBH.Controllers
 
             if (role == "Customer" && maKH != null)
             {
-                kh = _context.KhachHang_CT((byte)maKH.Value);
+                kh = _context.KhachHang_CT(maKH.Value);
             }
 
             ViewBag.IsGuest = (role != "Customer" || maKH == null);
@@ -227,14 +227,17 @@ namespace WebQLBH.Controllers
                 return RedirectToAction(nameof(Checkout), new { chon });
             }
 
-            byte maXP = _context.XaPhuong_TimHoacThem(tenXP.Trim(), maTinh);
-            byte maKHDatHang;
+            // Lỗi giữa chừng thì hủy toàn bộ, không để lại đơn thiếu sản phẩm
+            using var giaoDich = _context.Database.BeginTransaction();
+
+            int maXP = _context.XaPhuong_TimHoacThem(tenXP.Trim(), maTinh);
+            int maKHDatHang;
             string tenNguoiNhan = hoTen?.Trim() ?? "";
             string sdtNguoiNhan = dienThoai?.Trim() ?? "";
 
             if (!isGuest)
             {
-                maKHDatHang = (byte)maKHSession!.Value;
+                maKHDatHang = maKHSession!.Value;
 
                 // Bỏ trống thì lấy theo thông tin tài khoản
                 var kh = _context.KhachHang_CT(maKHDatHang);
@@ -298,7 +301,7 @@ namespace WebQLBH.Controllers
                 PhiShip = PricingHelper.TinhPhiShip(cart.Sum(x => x.ThanhTien))
             };
 
-            byte maDBHMoi = _context.DonBH_Them(donBH);
+            int maDBHMoi = _context.DonBH_Them(donBH);
             foreach (var item in cart)
             {
                 _context.CTBH_Them(new CTBH
@@ -309,6 +312,8 @@ namespace WebQLBH.Controllers
                     DGB = item.GiaBan
                 });
             }
+
+            giaoDich.Commit();
 
             // Chỉ bỏ khỏi giỏ những sản phẩm vừa đặt
             var daDat = cart.Select(x => x.MaSP).ToHashSet();
@@ -322,8 +327,32 @@ namespace WebQLBH.Controllers
             else
             {
                 TempData["SuccessMessage"] = $"Đặt hàng thành công! Mã đơn #{maDBHMoi} đã được ghi nhận. Chúng tôi sẽ liên hệ qua số {sdtNguoiNhan} để xác nhận đơn.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(TraCuu));
             }
+        }
+
+        private static string ChiLaySo(string? s) => new((s ?? "").Where(char.IsDigit).ToArray());
+
+        // Khách không có tài khoản xem đơn bằng mã đơn + số điện thoại đặt hàng
+        [HttpGet]
+        public IActionResult TraCuu() => View();
+
+        [HttpPost]
+        public IActionResult TraCuu(int maDon, string? dienThoai)
+        {
+            ViewBag.MaDon = maDon;
+            ViewBag.DienThoai = dienThoai;
+
+            var sdt = ChiLaySo(dienThoai);
+            var don = _context.DonBH_CT(maDon);
+            var sdtDon = ChiLaySo(string.IsNullOrWhiteSpace(don?.DienThoaiNhan) ? don?.KhachHang?.DienThoai : don.DienThoaiNhan);
+
+            if (don == null || sdt == "" || sdt != sdtDon)
+            {
+                ViewBag.Error = "Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại này.";
+                return View();
+            }
+            return View(don);
         }
 
         // Xem danh sách đơn đã đặt & tiến độ giao hàng (chỉ dành cho Customer)
@@ -339,7 +368,7 @@ namespace WebQLBH.Controllers
                 return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("MyOrders", "Cart") });
 
             var dsDon = _context.DonBH_DS()
-                .Where(x => x.MaKH == (byte)maKH.Value)
+                .Where(x => x.MaKH == maKH.Value)
                 .OrderByDescending(x => x.MaDBH)
                 .ToList();
 
@@ -352,7 +381,7 @@ namespace WebQLBH.Controllers
         // Hủy đơn hàng có nêu lý do
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult CancelOrder(byte id, string lyDoHuy, string? lyDoKhac)
+        public IActionResult CancelOrder(int id, string lyDoHuy, string? lyDoKhac)
         {
             var chan = ChanNhanVienVaAdmin();
             if (chan != null) return chan;
@@ -363,7 +392,7 @@ namespace WebQLBH.Controllers
                 return RedirectToAction("Login", "Account");
 
             var don = _context.DonBH_CT(id);
-            if (don == null || don.MaKH != (byte)maKH.Value)
+            if (don == null || don.MaKH != maKH.Value)
                 return NotFound();
 
             if (don.TrangThai != "Chờ xác nhận" && don.TrangThai != "Đã xác nhận")

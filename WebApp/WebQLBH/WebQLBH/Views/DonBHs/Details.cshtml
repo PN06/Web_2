@@ -4,8 +4,8 @@
     bool isAdmin = Context.Session.GetString("UserRole") == "Admin";
     decimal tienHang = Model.CTBHs?.Sum(x => x.SLB * x.DGB) ?? 0m;
 }
-<h2>Chi Tiết Đơn Bán Hàng #@Model.MaDBH</h2>
-<div>
+<h1 class="h4 fw-bold mb-3">Chi Tiết Đơn Bán Hàng #@Model.MaDBH</h1>
+<div class="a-card mb-3">
     <p><b>Ngày Đặt:</b> @Model.NgayDat.ToString("dd/MM/yyyy")</p>
     <p><b>Ngày Giao:</b> @Model.NgayGiao?.ToString("dd/MM/yyyy")</p>
     <p><b>Khách Hàng:</b> @(Model.KhachHang?.HoKH) @(Model.KhachHang?.TenKH)</p>
@@ -13,20 +13,19 @@
     <p><b>Địa Chỉ Giao Hàng:</b> @Model.DCGH - @Model.XaPhuong?.TenXP</p>
     <p><b>Nhân Viên Xử Lý:</b> @Model.NhanVien?.HoNV @Model.NhanVien?.TenNV</p>
 </div>
-<hr />
 @if (isAdmin)
 {
-<h4>Thêm Sản Phẩm Vào Đơn Bán</h4>
-<form asp-controller="CTBHs" asp-action="Create" method="post">
+<h2 class="h6 fw-bold mb-2">Thêm Sản Phẩm Vào Đơn Bán</h2>
+<form asp-controller="CTBHs" asp-action="Create" method="post" class="a-card d-flex flex-wrap align-items-center gap-2 mb-3">
     <input type="hidden" name="MaDBH" value="@Model.MaDBH" />
-    Sản phẩm: <select name="MaSP" asp-items="ViewBag.MaSP"></select>
-    Số lượng: <input type="number" name="SLB" value="1" min="1" style="width:70px" />
-    Đơn giá bán (để 0 tự lấy giá SP): <input type="number" name="DGB" value="0" min="0" style="width:110px" />
-    <button type="submit">Thêm</button>
+    Sản phẩm: <select class="form-select form-select-sm w-auto" name="MaSP" asp-items="ViewBag.MaSP"></select>
+    Số lượng: <input class="form-control form-control-sm" type="number" name="SLB" value="1" min="1" style="width:120px" />
+    Đơn giá bán (để 0 tự lấy giá SP): <input class="form-control form-control-sm" type="number" name="DGB" value="0" min="0" style="width:120px" />
+    <button type="submit" class="btn btn-sm btn-sports">Thêm</button>
 </form>
 }
-<br />
-<table class="table">
+<div class="a-card table-responsive">
+<table class="table table-hover align-middle mb-0">
     <thead>
         <tr>
             <th>Sản Phẩm</th>
@@ -52,7 +51,7 @@
                         <form asp-controller="CTBHs" asp-action="DeleteConfirms" method="post" style="display:inline">
                             <input type="hidden" name="maDBH" value="@ct.MaDBH" />
                             <input type="hidden" name="maSP" value="@ct.MaSP" />
-                            <button type="submit">Xóa</button>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
                         </form>
                         }
                     </td>
@@ -61,6 +60,7 @@
         }
     </tbody>
 </table>
+</div>
 <p>
     Tiền hàng: <b>@tienHang.ToString("N0") đ</b> |
     Phí ship: <b>@Model.PhiShip.ToString("N0") đ</b> |
@@ -69,7 +69,7 @@
 <div>
     @if (isAdmin)
     {
-        <a asp-action="Update" asp-route-id="@Model.MaDBH">Sửa Đơn</a><text> | </text>
+        <a asp-action="Update" asp-route-id="@Model.MaDBH" class="btn btn-sports">Sửa Đơn</a>
     }
-    <a asp-action="Index">Quay Lại Danh Sách</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
 </div>

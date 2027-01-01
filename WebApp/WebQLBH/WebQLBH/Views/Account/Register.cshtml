@@ -48,6 +48,12 @@
                         <input asp-for="Email" type="email" class="form-control" placeholder="VD: hung@gmail.com" />
                     </div>
                     <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Tỉnh / Thành phố *</label>
+                        <select name="maTinh" asp-items="ViewBag.MaTinh" class="form-select" required>
+                            <option value="">-- Chọn Tỉnh / Thành phố --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
                         <label class="form-label small fw-semibold">Xã / Phường *</label>
                         <input type="text" name="tenXP" list="goiYXaPhuong" value="@ViewBag.TenXP" class="form-control" placeholder="Nhập tên Xã / Phường..." required />
                         <datalist id="goiYXaPhuong">
@@ -57,7 +63,7 @@
                             }
                         </datalist>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12">
                         <label class="form-label small fw-semibold">Địa chỉ chi tiết</label>
                         <input asp-for="DiaChi" class="form-control" placeholder="Số nhà, tên đường..." />
                     </div>

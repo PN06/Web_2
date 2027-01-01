@@ -4,24 +4,22 @@
     ViewData["Title"] = "Thêm Mới Loại Sản Phẩm";
 }
 
-<h2>Thêm Mới Loại Sản Phẩm</h2>
+<h1 class="h4 fw-bold mb-3">Thêm Mới Loại Sản Phẩm</h1>
 
-<form asp-action="Create" method="post">
+<form asp-action="Create" method="post" class="a-card a-form">
+    <div asp-validation-summary="All" class="text-danger small"></div>
     <div>
-        <label>Tên Loại Sản Phẩm:</label><br />
-        <input asp-for="TenLSP" />
-        <span asp-validation-for="TenLSP"></span>
+        <label class="form-label small fw-semibold">Tên Loại Sản Phẩm:</label>
+        <input class="form-control" asp-for="TenLSP" />
     </div>
-    <br />
 
     <div>
-        <label>Nhóm Sản Phẩm:</label><br />
-        <select asp-for="MaNSP" asp-items="ViewBag.MaNSP"></select>
+        <label class="form-label small fw-semibold">Nhóm Sản Phẩm:</label>
+        <select class="form-select" asp-for="MaNSP" asp-items="ViewBag.MaNSP"></select>
     </div>
-    <br />
 
     <div>
-        <button type="submit">Thêm Mới</button> |
-        <a asp-action="Index">Trở Về Danh Sách</a>
+        <button type="submit" class="btn btn-sports">Thêm Mới</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Trở Về Danh Sách</a>
     </div>
 </form>

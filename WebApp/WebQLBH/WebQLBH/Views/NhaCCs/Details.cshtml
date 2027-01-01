@@ -1,7 +1,7 @@
 @model WebQLBH.Models.NhaCC
 @{ ViewData["Title"] = "Chi Tiết Nhà Cung Cấp"; }
-<h2>Chi Tiết Nhà Cung Cấp</h2>
-<div>
+<h1 class="h4 fw-bold mb-3">Chi Tiết Nhà Cung Cấp</h1>
+<div class="a-card mb-3">
     <p><b>Mã NCC:</b> @Model.MaNCC</p>
     <p><b>Tên Nhà Cung Cấp:</b> @Model.TenNCC</p>
     <p><b>Điện Thoại:</b> @Model.DienThoai</p>
@@ -10,6 +10,6 @@
     <p><b>Xã / Phường:</b> @Model.XaPhuong?.TenXP</p>
 </div>
 <div>
-    <a asp-action="Update" asp-route-id="@Model.MaNCC">Sửa</a> |
-    <a asp-action="Index">Quay Lại Danh Sách</a>
+    <a asp-action="Update" asp-route-id="@Model.MaNCC" class="btn btn-sports">Sửa</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
 </div>

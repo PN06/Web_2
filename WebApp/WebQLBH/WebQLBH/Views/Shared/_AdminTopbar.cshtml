@@ -6,7 +6,7 @@
 
 <header class="a-topbar">
     <div class="d-flex align-items-center gap-3">
-        <button type="button" class="a-toggle-btn" id="btnToggleSidebar" title="Thu gọn / Mở rộng menu">
+        <button type="button" class="a-toggle-btn" id="btnToggleSidebar" title="Thu gọn / Mở rộng menu" aria-label="Thu gọn / Mở rộng menu">
             <i class="bi bi-list fs-5"></i>
         </button>
         <nav aria-label="breadcrumb" class="d-none d-sm-block">
@@ -36,9 +36,9 @@
             </div>
         </div>
 
-        <a asp-controller="Admin" asp-action="Logout" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" title="Đăng xuất khỏi hệ thống">
+        <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#adminLogoutModal">
             <i class="bi bi-box-arrow-right"></i>
             <span class="d-none d-sm-inline">Đăng xuất</span>
-        </a>
+        </button>
     </div>
 </header>

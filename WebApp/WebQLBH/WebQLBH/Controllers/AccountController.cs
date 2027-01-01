@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using WebQLBH.Data;
 using WebQLBH.Models;
 
@@ -87,20 +88,29 @@ namespace WebQLBH.Controllers
         {
             ViewBag.ReturnUrl = returnUrl;
             ViewBag.DsXaPhuong = _context.XaPhuong_DS();
+            ViewBag.MaTinh = new SelectList(_context.Tinh_DS(), "MaTinh", "TenTinh");
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Register(KhachHang kh, string tenXP, string? returnUrl = null)
+        public IActionResult Register(KhachHang kh, string tenXP, byte maTinh, string? returnUrl = null)
         {
             ViewBag.ReturnUrl = returnUrl;
             ViewBag.TenXP = tenXP;
             ViewBag.DsXaPhuong = _context.XaPhuong_DS();
+            ViewBag.MaTinh = new SelectList(_context.Tinh_DS(), "MaTinh", "TenTinh", maTinh);
 
-            if (string.IsNullOrWhiteSpace(tenXP))
+            if (maTinh == 0 || string.IsNullOrWhiteSpace(tenXP))
             {
-                ViewBag.Error = "Vui lòng nhập tên Xã / Phường!";
+                ViewBag.Error = "Vui lòng chọn Tỉnh / Thành phố và nhập Xã / Phường!";
+                return View(kh);
+            }
+
+            ModelState.Remove("MaXP"); // mã xã/phường được tìm theo tên ở bên dưới
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Error = string.Join(" ", ModelState.Values.SelectMany(x => x.Errors).Select(x => x.ErrorMessage));
                 return View(kh);
             }
 
@@ -124,27 +134,7 @@ namespace WebQLBH.Controllers
             }
 
             // 2. Xử lý Xã / Phường tự nhập: tìm sẵn hoặc tự động thêm mới
-            string tenXPChuan = tenXP.Trim();
-            var xpTonTai = _context.XaPhuong_DS()
-                .FirstOrDefault(x => x.TenXP.Equals(tenXPChuan, StringComparison.OrdinalIgnoreCase));
-
-            if (xpTonTai != null)
-            {
-                kh.MaXP = xpTonTai.MaXP;
-            }
-            else
-            {
-                byte maTinhMacDinh = _context.Tinh_DS().FirstOrDefault()?.MaTinh ?? 1;
-                _context.XaPhuong_Them(new XaPhuong
-                {
-                    TenXP = tenXPChuan,
-                    MaTinh = maTinhMacDinh
-                });
-
-                var xpMoi = _context.XaPhuong_DS()
-                    .FirstOrDefault(x => x.TenXP.Equals(tenXPChuan, StringComparison.OrdinalIgnoreCase));
-                kh.MaXP = xpMoi?.MaXP ?? 1;
-            }
+            kh.MaXP = _context.XaPhuong_TimHoacThem(tenXP, maTinh);
 
             _context.KhachHang_Them(kh);
 
@@ -173,8 +163,9 @@ namespace WebQLBH.Controllers
 
         public IActionResult Logout()
         {
+            bool laKhach = HttpContext.Session.GetString("UserRole") == "Customer";
             HttpContext.Session.Clear();
-            return RedirectToAction("Index", "Admin");
+            return laKhach ? RedirectToAction("Index", "Home") : RedirectToAction(nameof(Login));
         }
     }
 }

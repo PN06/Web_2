@@ -4,10 +4,10 @@
     ViewData["Title"] = "Xóa Sản Phẩm";
 }
 
-<h2>Xác Nhận Xóa Sản Phẩm</h2>
-<h4>Bạn có chắc chắn muốn xóa sản phẩm này không?</h4>
+<h1 class="h4 fw-bold mb-3">Xác Nhận Xóa Sản Phẩm</h1>
+<h2 class="h6 fw-bold mb-2">Bạn có chắc chắn muốn xóa sản phẩm này không?</h2>
 <hr />
-<div>
+<div class="a-card mb-3">
     <p><b>Mã SP:</b> @Model.MaSP</p>
     <p><b>Tên SP:</b> @Model.TenSP</p>
     <p><b>Đơn Giá:</b> @Model.DonGia.ToString("N0")</p>
@@ -21,6 +21,6 @@
 <hr />
 <form asp-action="DeleteConfirms" method="post">
     <input type="hidden" name="maSP" value="@Model.MaSP" />
-    <button type="submit">Xóa</button> |
-    <a asp-action="Index">Quay Lại Danh Sách</a>
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay Lại Danh Sách</a>
 </form>

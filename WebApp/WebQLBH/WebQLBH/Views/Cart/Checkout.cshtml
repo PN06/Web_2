@@ -1,6 +1,5 @@
 @model List<WebQLBH.Models.CartItem>
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Xác Nhận Đặt Hàng";
     var kh = ViewBag.KhachHang as WebQLBH.Models.KhachHang;
     bool isGuest = ViewBag.IsGuest ?? true;

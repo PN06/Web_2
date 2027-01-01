@@ -169,3 +169,47 @@
         background-color: var(--brand-orange-hover);
         color: #ffffff;
     }
+
+.a-form {
+    max-width: 640px;
+    display: grid;
+    gap: 14px;
+}
+
+.a-sidebar-backdrop {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .a-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .a-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: -260px;
+        transition: left 0.25s ease;
+    }
+
+        .a-sidebar.mobile-open {
+            left: 0;
+        }
+
+            .a-sidebar.mobile-open + .a-sidebar-backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background-color: rgba(0, 0, 0, 0.45);
+                z-index: 1025;
+            }
+
+    .a-main-body {
+        padding: 16px;
+    }
+}

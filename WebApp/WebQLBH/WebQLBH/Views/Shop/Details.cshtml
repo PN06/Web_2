@@ -2,7 +2,6 @@
 @using WebQLBH.Helpers
 @inject WebQLBH.Data.AppDbContext DbContext
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = Model.TenSP;
     int phanTram = PricingHelper.PhanTramGiam(PricingHelper.VoucherHieuLuc(DbContext), Model.MaSP);
     decimal giaBan = PricingHelper.GiaSauGiam(Model.DonGia, phanTram);

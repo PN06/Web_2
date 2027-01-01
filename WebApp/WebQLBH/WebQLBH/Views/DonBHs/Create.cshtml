@@ -1,21 +1,5 @@
-@* @model WebQLBH.Models.DonBH
-@{ ViewData["Title"] = "Tạo Đơn Bán Hàng"; }
-<h2>Tạo Đơn Bán Hàng</h2>
-<form asp-action="Create" method="post">
-    <div><label>Ngày Đặt:</label><br /><input asp-for="NgayDat" type="date" /></div><br />
-    <div><label>Ngày Giao:</label><br /><input asp-for="NgayGiao" type="date" /></div><br />
-    <div><label>Khách Hàng:</label><br /><select asp-for="MaKH" asp-items="ViewBag.MaKH"></select></div><br />
-    <div><label>Địa Chỉ Giao Hàng:</label><br /><input asp-for="DCGH" /></div><br />
-    <div><label>Xã / Phường:</label><br /><select asp-for="MaXP" asp-items="ViewBag.MaXP"></select></div><br />
-    <div><label>Nhân Viên Xử Lý:</label><br /><select asp-for="MaNV" asp-items="ViewBag.MaNV"></select></div><br />
-    <div><button type="submit">Lưu & Chọn Sản Phẩm</button> | <a asp-action="Index">Quay Lại Danh Sách</a></div>
-</form> *@
-
-
-
 @model WebQLBH.Models.DonBH
 @{
-    Layout = "~/Views/Shared/_AdminLayout.cshtml";
     ViewData["Title"] = "Tạo Đơn Bán Hàng";
 }
 

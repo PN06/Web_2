@@ -14,7 +14,7 @@ namespace WebQLBH.Controllers
 
         public IActionResult Index() => View(_context.XaPhuong_DS());
 
-        public IActionResult Details(byte id)
+        public IActionResult Details(int id)
         {
             var xp = _context.XaPhuong_CT(id);
             return xp == null ? NotFound() : View(xp);
@@ -38,7 +38,7 @@ namespace WebQLBH.Controllers
             return View(xp);
         }
 
-        public IActionResult Update(byte id)
+        public IActionResult Update(int id)
         {
             var xp = _context.XaPhuong_CT(id);
             if (xp == null) return NotFound();
@@ -58,14 +58,14 @@ namespace WebQLBH.Controllers
             return View(xp);
         }
 
-        public IActionResult Delete(byte id)
+        public IActionResult Delete(int id)
         {
             var xp = _context.XaPhuong_CT(id);
             return xp == null ? NotFound() : View(xp);
         }
 
         [HttpPost]
-        public IActionResult DeleteConfirms(byte maXP)
+        public IActionResult DeleteConfirms(int maXP)
         {
             _context.XaPhuong_Xoa(maXP);
             return RedirectToAction(nameof(Index));

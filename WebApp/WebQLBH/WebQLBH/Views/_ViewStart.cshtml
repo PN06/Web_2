@@ -1,3 +1,5 @@
 ﻿@{
-    Layout = "_CustomerLayout";
+    // Trang khách hàng dùng _CustomerLayout, tất cả trang quản lý dùng _AdminLayout
+    var tenController = ViewContext.ActionDescriptor.RouteValues["controller"];
+    Layout = tenController is "Home" or "Shop" or "Cart" or "Account" ? "_CustomerLayout" : "_AdminLayout";
 }

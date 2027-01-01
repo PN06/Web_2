@@ -6,14 +6,14 @@
 
     var danhSachSanPham = Model;
 
-    var maSPMoi = new byte[] { 6, 8, 9, 11, 15, 21 };
+    // 6 sản phẩm được thêm gần nhất
     var sanPhamMoi = danhSachSanPham
-        .Where(x => maSPMoi.Contains(x.MaSP))
-        .OrderBy(x => Array.IndexOf(maSPMoi, x.MaSP))
+        .OrderByDescending(x => x.MaSP)
+        .Take(6)
         .ToList();
 
     var sanPhamNoiBat = danhSachSanPham
-        .Where(x => !maSPMoi.Contains(x.MaSP))
+        .Where(x => !sanPhamMoi.Contains(x))
         .Take(4)
         .ToList();
 }

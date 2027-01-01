@@ -4,9 +4,9 @@
             <div class="col-lg-4 col-md-6">
                 <h5 class="c-footer-title">SMASHPRO BADMINTON</h5>
                 <p>Hệ thống cửa hàng chuyên cung cấp vợt cầu lông, giày thi đấu, trang phục và dịch vụ đan vợt chuẩn quốc tế dành cho người chơi phong trào đến chuyên nghiệp.</p>
-                <p class="mb-1"><i class="bi bi-geo-alt-fill text-warning me-2"></i>02 Nguyễn Đình Chiểu, TP. Nha Trang</p>
+                <p class="mb-1"><i class="bi bi-geo-alt-fill text-warning me-2"></i>123 Nguyễn Thiện Thuật, TP. Nha Trang, Khánh Hòa</p>
                 <p class="mb-1"><i class="bi bi-telephone-fill text-warning me-2"></i>Hotline: 0905.888.999</p>
-                <p class="mb-0"><i class="bi bi-envelope-fill text-warning me-2"></i>cskh@smashpro.vn</p>
+                <p class="mb-0"><i class="bi bi-envelope-fill text-warning me-2"></i>smashpro.badminton@gmail.com</p>
             </div>
             <div class="col-lg-2 col-md-6">
                 <h5 class="c-footer-title">Danh Mục</h5>
@@ -20,24 +20,21 @@
             <div class="col-lg-3 col-md-6">
                 <h5 class="c-footer-title">Chính Sách</h5>
                 <ul class="c-footer-links">
-                    <li><a href="#">Chính sách bảo hành vợt</a></li>
                     <li><a asp-controller="Home" asp-action="ChinhSachDoiTra">Chính sách đổi trả 7 ngày</a></li>
                     <li><a asp-controller="Home" asp-action="HuongDanMuaHang">Chính sách vận chuyển</a></li>
-                    <li><a href="#">Bảo mật thông tin khách hàng</a></li>
                 </ul>
             </div>
             <div class="col-lg-3 col-md-6">
                 <h5 class="c-footer-title">Hỗ Trợ Khách Hàng</h5>
                 <ul class="c-footer-links">
                     <li><a asp-controller="Home" asp-action="HuongDanChonVot">Hướng dẫn chọn vợt theo lối đánh</a></li>
-                    <li><a href="#">Bảng quy đổi size giày cầu lông</a></li>
-                    <li><a asp-controller="Cart" asp-action="MyOrders">Tra cứu đơn hàng</a></li>
-                    <li><a href="#">Hệ thống chi nhánh</a></li>
+                    <li><a asp-controller="Cart" asp-action="TraCuu">Tra cứu đơn hàng</a></li>
+                    <li><a asp-controller="Home" asp-action="LienHe">Liên hệ</a></li>
                 </ul>
             </div>
         </div>
         <div class="c-footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center">
-            <div>&copy; 2026 SMASHPRO Badminton Store (WebQLBH). All rights reserved.</div>
+            <div>&copy; @DateTime.Now.Year SMASHPRO Badminton Store (WebQLBH). All rights reserved.</div>
             <div class="mt-2 mt-md-0">Phát triển trên nền tảng ASP.NET Core MVC &amp; SQL Server</div>
         </div>
     </div>

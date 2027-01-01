@@ -3,7 +3,7 @@
     var isAdmin = Context.Session.GetString("UserRole") == "Admin";
     var donBanMoi = ViewBag.DonBanMoiNhat as List<WebQLBH.Models.DonBH> ?? new List<WebQLBH.Models.DonBH>();
     var spMoi = ViewBag.SanPhamMoiNhat as List<WebQLBH.Models.SanPham> ?? new List<WebQLBH.Models.SanPham>();
-    var tongTienTungDon = ViewBag.TongTienTungDon as Dictionary<byte, decimal> ?? new Dictionary<byte, decimal>();
+    var tongTienTungDon = ViewBag.TongTienTungDon as Dictionary<int, decimal> ?? new Dictionary<int, decimal>();
 }
 
 <!-- 4 Thẻ thống kê nhanh -->

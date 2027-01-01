@@ -7,7 +7,11 @@ namespace WebQLBH.Helpers
     public static class PricingHelper
     {
         // Nơi DUY NHẤT tính giá bán: thẻ sản phẩm, chi tiết, giỏ hàng, thanh toán đều gọi vào đây
-        public static List<Voucher> VoucherHieuLuc(AppDbContext db)
+        // Mỗi lần tải trang chỉ đọc voucher từ database một lần, các thẻ sản phẩm dùng chung
+        public static List<Voucher> VoucherHieuLuc(AppDbContext db) =>
+            db.VoucherHieuLucTam ??= DocVoucherHieuLuc(db);
+
+        private static List<Voucher> DocVoucherHieuLuc(AppDbContext db)
         {
             var bayGio = DateTime.Now;
             var homNay = DateTime.Today; // voucher còn hiệu lực đến hết ngày kết thúc
