@@ -107,6 +107,12 @@ namespace WebQLBH.Controllers
             kh.TenDN = kh.TenDN.Trim();
             kh.MatKhau = kh.MatKhau.Trim();
 
+            if (kh.TenDN.StartsWith("guest_", StringComparison.OrdinalIgnoreCase))
+            {
+                ViewBag.Error = "Tên đăng nhập không được bắt đầu bằng \"guest_\"!";
+                return View(kh);
+            }
+
             // 1. Kiểm tra trùng tên đăng nhập với cả Nhân viên và Khách hàng
             bool trungTenDN = _context.NhanVien_DS().Any(x => x.TenDN.Equals(kh.TenDN, StringComparison.OrdinalIgnoreCase))
                            || _context.KhachHang_DS().Any(x => x.TenDN.Equals(kh.TenDN, StringComparison.OrdinalIgnoreCase));

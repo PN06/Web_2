@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using WebQLBH.Data;
+using WebQLBH.Filters;
 using WebQLBH.Models;
 
 namespace WebQLBH.Controllers
 {
+    [RequireAdminOrStaff]
     public class KhachHangsController : Controller
     {
         private readonly AppDbContext _context;
@@ -47,6 +49,7 @@ namespace WebQLBH.Controllers
         [HttpPost]
         public IActionResult Update(KhachHang kh)
         {
+            ModelState.Remove("MatKhau"); // bỏ trống = giữ mật khẩu cũ
             if (ModelState.IsValid)
             {
                 _context.KhachHang_Sua(kh);

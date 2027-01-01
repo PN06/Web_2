@@ -1,6 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
+using WebQLBH.Helpers;
 using WebQLBH.Models;
 
 namespace WebQLBH.Data
@@ -83,6 +84,16 @@ namespace WebQLBH.Data
             {
                 if (shouldClose) Database.CloseConnection();
             }
+        }
+
+        // Mã hóa các mật khẩu cũ còn lưu dạng chữ thường (gọi một lần khi khởi động)
+        public void MaHoaMatKhauCu()
+        {
+            foreach (var nv in NhanVien.ToList())
+                if (!PasswordHelper.DaMaHoa(nv.MatKhau)) nv.MatKhau = PasswordHelper.MaHoa(nv.MatKhau);
+            foreach (var kh in KhachHang.ToList())
+                if (!PasswordHelper.DaMaHoa(kh.MatKhau)) kh.MatKhau = PasswordHelper.MaHoa(kh.MatKhau);
+            SaveChanges();
         }
 
         #region --- 01. DONVITINH CRUD ---
@@ -182,8 +193,9 @@ namespace WebQLBH.Data
             return sp;
         }
 
-        public int SanPham_Them(SanPham sp) =>
-            ExecProcNonQuery("SanPham_Them",
+        // Trả về mã sản phẩm do database cấp
+        public byte SanPham_Them(SanPham sp) =>
+            ExecProcScalarByte("SanPham_Them",
                 new SqlParameter("@TenSP", sp.TenSP),
                 new SqlParameter("@DonGia", sp.DonGia),
                 new SqlParameter("@AnhDD", (object?)sp.AnhDD ?? DBNull.Value),
@@ -191,7 +203,8 @@ namespace WebQLBH.Data
                 new SqlParameter("@ThongTinCT", (object?)sp.ThongTinCT ?? DBNull.Value),
                 new SqlParameter("@MaNSP", sp.MaNSP),
                 new SqlParameter("@MaLSP", sp.MaLSP),
-                new SqlParameter("@MaDV", sp.MaDV));
+                new SqlParameter("@MaDV", sp.MaDV),
+                new SqlParameter("@TrangThai", sp.TrangThai));
 
         public int SanPham_Sua(SanPham sp) =>
             ExecProcNonQuery("SanPham_Sua",
@@ -203,7 +216,8 @@ namespace WebQLBH.Data
                 new SqlParameter("@ThongTinCT", (object?)sp.ThongTinCT ?? DBNull.Value),
                 new SqlParameter("@MaNSP", sp.MaNSP),
                 new SqlParameter("@MaLSP", sp.MaLSP),
-                new SqlParameter("@MaDV", sp.MaDV));
+                new SqlParameter("@MaDV", sp.MaDV),
+                new SqlParameter("@TrangThai", sp.TrangThai));
 
         public int SanPham_Xoa(byte maSP) =>
             ExecProcNonQuery("SanPham_Xoa", new SqlParameter("@MaSP", maSP));
@@ -313,13 +327,8 @@ namespace WebQLBH.Data
 
         public NhanVien? NhanVien_DangNhap(string tenDN, string matKhau)
         {
-            var p = new[]
-            {
-                new SqlParameter("@TenDN", tenDN),
-                new SqlParameter("@MatKhau", matKhau)
-            };
-            var nv = NhanVien.FromSqlRaw("EXEC NhanVien_DangNhap @TenDN, @MatKhau", p)
-                             .ToList().FirstOrDefault();
+            var nv = NhanVien.FirstOrDefault(x => x.TenDN == tenDN);
+            if (nv != null && !PasswordHelper.KiemTra(nv.MatKhau, matKhau)) return null;
             if (nv != null) nv.PhongBan = PhongBan_CT(nv.MaPB);
             return nv;
         }
@@ -331,21 +340,28 @@ namespace WebQLBH.Data
                 new SqlParameter("@DienThoai", (object?)nv.DienThoai ?? DBNull.Value),
                 new SqlParameter("@Email", (object?)nv.Email ?? DBNull.Value),
                 new SqlParameter("@TenDN", nv.TenDN),
-                new SqlParameter("@MatKhau", nv.MatKhau),
+                new SqlParameter("@MatKhau", PasswordHelper.MaHoa(nv.MatKhau)),
                 new SqlParameter("@AnhNV", (object?)nv.AnhNV ?? DBNull.Value),
                 new SqlParameter("@MaPB", nv.MaPB));
 
-        public int NhanVien_Sua(NhanVien nv) =>
-            ExecProcNonQuery("NhanVien_Sua",
+        // Bỏ trống mật khẩu = giữ nguyên mật khẩu cũ
+        public int NhanVien_Sua(NhanVien nv)
+        {
+            string matKhauLuu = string.IsNullOrWhiteSpace(nv.MatKhau)
+                ? NhanVien.AsNoTracking().Where(x => x.MaNV == nv.MaNV).Select(x => x.MatKhau).First()
+                : PasswordHelper.MaHoa(nv.MatKhau.Trim());
+
+            return ExecProcNonQuery("NhanVien_Sua",
                 new SqlParameter("@MaNV", nv.MaNV),
                 new SqlParameter("@HoNV", nv.HoNV),
                 new SqlParameter("@TenNV", nv.TenNV),
                 new SqlParameter("@DienThoai", (object?)nv.DienThoai ?? DBNull.Value),
                 new SqlParameter("@Email", (object?)nv.Email ?? DBNull.Value),
                 new SqlParameter("@TenDN", nv.TenDN),
-                new SqlParameter("@MatKhau", nv.MatKhau),
+                new SqlParameter("@MatKhau", matKhauLuu),
                 new SqlParameter("@AnhNV", (object?)nv.AnhNV ?? DBNull.Value),
                 new SqlParameter("@MaPB", nv.MaPB));
+        }
 
         public int NhanVien_Xoa(byte maNV) =>
             ExecProcNonQuery("NhanVien_Xoa", new SqlParameter("@MaNV", maNV));
@@ -528,13 +544,11 @@ namespace WebQLBH.Data
 
         public KhachHang? KhachHang_DangNhap(string tenDN, string matKhau)
         {
-            var p = new[]
-            {
-                new SqlParameter("@TenDN", tenDN),
-                new SqlParameter("@MatKhau", matKhau)
-            };
-            var kh = KhachHang.FromSqlRaw("EXEC KhachHang_DangNhap @TenDN, @MatKhau", p)
-                              .ToList().FirstOrDefault();
+            // Tài khoản khách vãng lai chỉ để lưu đơn hàng, không được đăng nhập
+            if (tenDN.StartsWith("guest_", StringComparison.OrdinalIgnoreCase)) return null;
+
+            var kh = KhachHang.FirstOrDefault(x => x.TenDN == tenDN);
+            if (kh != null && !PasswordHelper.KiemTra(kh.MatKhau, matKhau)) return null;
             if (kh != null) kh.XaPhuong = XaPhuong_CT(kh.MaXP);
             return kh;
         }
@@ -548,10 +562,16 @@ namespace WebQLBH.Data
                 new SqlParameter("@DiaChi", (object?)kh.DiaChi ?? DBNull.Value),
                 new SqlParameter("@MaXP", kh.MaXP),
                 new SqlParameter("@TenDN", kh.TenDN),
-                new SqlParameter("@MatKhau", kh.MatKhau));
+                new SqlParameter("@MatKhau", PasswordHelper.MaHoa(kh.MatKhau)));
 
-        public int KhachHang_Sua(KhachHang kh) =>
-            ExecProcNonQuery("KhachHang_Sua",
+        // Bỏ trống mật khẩu = giữ nguyên mật khẩu cũ
+        public int KhachHang_Sua(KhachHang kh)
+        {
+            string matKhauLuu = string.IsNullOrWhiteSpace(kh.MatKhau)
+                ? KhachHang.AsNoTracking().Where(x => x.MaKH == kh.MaKH).Select(x => x.MatKhau).First()
+                : PasswordHelper.MaHoa(kh.MatKhau.Trim());
+
+            return ExecProcNonQuery("KhachHang_Sua",
                 new SqlParameter("@MaKH", kh.MaKH),
                 new SqlParameter("@HoKH", kh.HoKH),
                 new SqlParameter("@TenKH", kh.TenKH),
@@ -560,7 +580,8 @@ namespace WebQLBH.Data
                 new SqlParameter("@DiaChi", (object?)kh.DiaChi ?? DBNull.Value),
                 new SqlParameter("@MaXP", kh.MaXP),
                 new SqlParameter("@TenDN", kh.TenDN),
-                new SqlParameter("@MatKhau", kh.MatKhau));
+                new SqlParameter("@MatKhau", matKhauLuu));
+        }
 
         public int KhachHang_Xoa(byte maKH) =>
             ExecProcNonQuery("KhachHang_Xoa", new SqlParameter("@MaKH", maKH));
@@ -600,7 +621,10 @@ namespace WebQLBH.Data
                 new SqlParameter("@DCGH", (object?)dbh.DCGH ?? DBNull.Value),
                 new SqlParameter("@MaXP", dbh.MaXP),
                 new SqlParameter("@MaNV", dbh.MaNV),
-                new SqlParameter("@MaKH", dbh.MaKH));
+                new SqlParameter("@MaKH", dbh.MaKH),
+                new SqlParameter("@PhiShip", dbh.PhiShip),
+                new SqlParameter("@TenNguoiNhan", (object?)dbh.TenNguoiNhan ?? DBNull.Value),
+                new SqlParameter("@DienThoaiNhan", (object?)dbh.DienThoaiNhan ?? DBNull.Value));
 
         public int DonBH_Sua(DonBH dbh) =>
             ExecProcNonQuery("DonBH_Sua",

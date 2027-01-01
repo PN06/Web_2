@@ -44,7 +44,9 @@ namespace WebQLBH.Controllers
                 var chiTiet = _context.CTBH_DS(don.MaDBH);
                 decimal tienDon = chiTiet.Sum(ct => ct.SLB * ct.DGB);
                 tongTienTungDon[don.MaDBH] = tienDon;
-                tongDoanhThu += tienDon;
+
+                // Chỉ đơn đã giao thành công mới tính vào doanh thu
+                if (don.TrangThai == "Đã giao thành công") tongDoanhThu += tienDon;
             }
 
             ViewBag.TongSanPham = dsSanPham.Count;

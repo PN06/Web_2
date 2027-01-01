@@ -1,10 +1,10 @@
-﻿@inject WebQLBH.Data.AppDbContext DbContext
+﻿@model List<WebQLBH.Models.SanPham>
 @{
     ViewData["Title"] = "Trang Chủ";
     var userRole = Context.Session.GetString("UserRole");
     bool isInternal = userRole == "Admin" || userRole == "Staff";
 
-    var danhSachSanPham = DbContext.SanPham_DS().Where(x => x.TrangThai).ToList();
+    var danhSachSanPham = Model;
 
     var maSPMoi = new byte[] { 6, 8, 9, 11, 15, 21 };
     var sanPhamMoi = danhSachSanPham

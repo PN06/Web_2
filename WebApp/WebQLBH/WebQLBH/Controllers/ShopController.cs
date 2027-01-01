@@ -55,6 +55,7 @@ namespace WebQLBH.Controllers
             }
 
             var key = keyword.Trim().ToLower();
+            var vouchers = PricingHelper.VoucherHieuLuc(_context);
             var ketQua = _context.SanPham_DS()
                 .Where(x => x.TrangThai &&
                             !string.IsNullOrEmpty(x.TenSP) &&
@@ -64,9 +65,9 @@ namespace WebQLBH.Controllers
                 {
                     maSP = x.MaSP,
                     tenSP = x.TenSP,
-                    anhDD = string.IsNullOrEmpty(x.AnhDD) ? "no-image.png" : x.AnhDD,
-                    gia = PricingHelper.TinhGiaSauGiam(x.MaSP, x.DonGia),
-                    isNoiBat = PricingHelper.LaSanPhamNoiBat(x.MaSP)
+                    anhDD = x.AnhDD,
+                    gia = PricingHelper.TinhGiaBan(vouchers, x.MaSP, x.DonGia),
+                    phanTramGiam = PricingHelper.PhanTramGiam(vouchers, x.MaSP)
                 })
                 .ToList();
 

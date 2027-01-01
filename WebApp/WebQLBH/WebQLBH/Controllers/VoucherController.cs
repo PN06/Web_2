@@ -56,9 +56,12 @@ namespace WebQLBH.Controllers
             if (model.NgayKetThuc < model.NgayBatDau)
                 ModelState.AddModelError("NgayKetThuc", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.");
 
+            model.MaCode = (model.MaCode ?? "").Trim().ToUpper();
+            if (_context.Vouchers.Any(v => v.MaCode == model.MaCode))
+                ModelState.AddModelError("MaCode", "Mã voucher này đã tồn tại.");
+
             if (ModelState.IsValid)
             {
-                model.MaCode = model.MaCode.Trim().ToUpper();
                 _context.Vouchers.Add(model);
                 _context.SaveChanges();
                 return RedirectToAction(nameof(Index));

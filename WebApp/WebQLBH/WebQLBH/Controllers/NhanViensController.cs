@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using WebQLBH.Data;
+using WebQLBH.Filters;
 using WebQLBH.Models;
 
 namespace WebQLBH.Controllers
 {
+    [RoleAuthorize("Admin")]
     public class NhanViensController : Controller
     {
         private readonly AppDbContext _context;
@@ -62,6 +64,7 @@ namespace WebQLBH.Controllers
         [HttpPost]
         public async Task<IActionResult> Update(NhanVien nv, IFormFile? fileAnh)
         {
+            ModelState.Remove("MatKhau"); // bỏ trống = giữ mật khẩu cũ
             if (ModelState.IsValid)
             {
                 if (fileAnh != null && fileAnh.Length > 0)

@@ -4,7 +4,7 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Giỏ Hàng Của Bạn";
 
-    decimal tongTienHangBanDau = Model.Sum(item => PricingHelper.TinhGiaSauGiam(item.MaSP, item.DonGia) * item.SoLuong);
+    decimal tongTienHangBanDau = Model.Sum(item => item.ThanhTien);
     decimal phiShipBanDau = PricingHelper.TinhPhiShip(tongTienHangBanDau);
     decimal tongThanhToanBanDau = tongTienHangBanDau + phiShipBanDau;
     string thongBaoShipBanDau = PricingHelper.LayThongBaoShip(tongTienHangBanDau);
@@ -56,9 +56,9 @@
         <div class="bg-white border rounded-3 shadow-sm mb-3 overflow-hidden">
             @foreach (var item in Model)
             {
-                bool isNoiBat = PricingHelper.LaSanPhamNoiBat(item.MaSP);
-                decimal donGiaSauGiam = PricingHelper.TinhGiaSauGiam(item.MaSP, item.DonGia);
-                decimal thanhTienSauGiam = donGiaSauGiam * item.SoLuong;
+                bool coGiamGia = item.PhanTramGiam > 0;
+                decimal donGiaSauGiam = item.GiaBan;
+                decimal thanhTienSauGiam = item.ThanhTien;
 
                 <div class="p-3 border-bottom cart-row d-flex flex-wrap flex-md-nowrap align-items-center gap-2"
                      data-price="@donGiaSauGiam" data-qty="@item.SoLuong" data-id="@item.MaSP">
@@ -66,11 +66,11 @@
                     <!-- Checkbox + Ảnh + Tên SP -->
                     <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width: 260px; width: 44%;">
                         <input type="checkbox" class="form-check-input m-0 chk-item" checked />
-                        <img src="~/images/sanpham/@(string.IsNullOrEmpty(item.AnhDD) ? "no-image.png" : item.AnhDD)"
+                        <img src="/images/sanpham/@item.AnhDD"
                              alt="@item.TenSP"
                              class="rounded border"
                              style="width: 76px; height: 76px; object-fit: cover; flex-shrink: 0;"
-                             onerror="this.src='https://via.placeholder.com/76?text=SP'" />
+                             onerror="this.onerror=null; this.src='/images/no-image.svg'" />
                         <div>
                             <a asp-controller="Shop" asp-action="Details" asp-route-id="@item.MaSP"
                                class="text-dark text-decoration-none fw-semibold d-block">
@@ -78,9 +78,9 @@
                             </a>
                             <div class="d-flex flex-wrap gap-1 mt-1">
                                 <span class="badge bg-light text-secondary border small">Chính hãng SMASHPRO</span>
-                                @if (isNoiBat)
+                                @if (coGiamGia)
                                 {
-                                    <span class="badge bg-danger small">Nổi bật -6%</span>
+                                    <span class="badge bg-danger small">Giảm @(item.PhanTramGiam)%</span>
                                 }
                             </div>
                         </div>
@@ -88,7 +88,7 @@
 
                     <!-- Đơn giá -->
                     <div class="text-md-center" style="width: 16%; min-width: 110px;">
-                        @if (isNoiBat)
+                        @if (coGiamGia)
                         {
                             <div class="fw-semibold text-dark">@donGiaSauGiam.ToString("N0") đ</div>
                             <div class="small text-muted text-decoration-line-through">@item.DonGia.ToString("N0") đ</div>
@@ -190,6 +190,7 @@
         function updateShopeeCartSummary() {
             let subtotal = 0;
             let count = 0;
+            const chon = [];
             const rows = document.querySelectorAll('.cart-row');
             const checkboxes = document.querySelectorAll('.chk-item');
 
@@ -199,6 +200,7 @@
                     const qty = parseInt(row.dataset.qty) || 0;
                     subtotal += price * qty;
                     count++;
+                    chon.push(row.dataset.id);
                 }
             });
 
@@ -231,8 +233,11 @@
             const btnBuy = document.getElementById('btnBuyShopee');
             if (btnBuy) {
                 btnBuy.classList.toggle('disabled', count === 0);
+                btnBuy.href = '@Url.Action("Checkout", "Cart")?chon=' + chon.join(',');
             }
         }
+
+        if (document.querySelector('.cart-row')) updateShopeeCartSummary();
 
         document.querySelectorAll('.chk-item').forEach(chk => {
             chk.addEventListener('change', updateShopeeCartSummary);

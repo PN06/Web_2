@@ -11,6 +11,7 @@ namespace WebQLBH.Controllers
     {
         private readonly AppDbContext _context;
         private const string CART_KEY = "SHOPPING_CART";
+        private const int SO_LUONG_TOI_DA = 99;
 
         public CartController(AppDbContext context) => _context = context;
 
@@ -24,12 +25,57 @@ namespace WebQLBH.Controllers
             return null;
         }
 
+        // Đọc giỏ hàng và luôn lấy lại giá + voucher mới nhất từ database
         private List<CartItem> GetCart()
         {
             var json = HttpContext.Session.GetString(CART_KEY);
-            return string.IsNullOrEmpty(json)
+            var cart = string.IsNullOrEmpty(json)
                 ? new List<CartItem>()
                 : (JsonSerializer.Deserialize<List<CartItem>>(json) ?? new List<CartItem>());
+            if (cart.Count == 0) return cart;
+
+            var vouchers = PricingHelper.VoucherHieuLuc(_context);
+            var hopLe = new List<CartItem>();
+            foreach (var item in cart)
+            {
+                var sp = _context.SanPham_CT(item.MaSP);
+                if (sp == null || !sp.TrangThai) continue; // sản phẩm đã xóa hoặc đang ẩn
+
+                item.TenSP = sp.TenSP;
+                item.AnhDD = sp.AnhDD;
+                item.DonGia = sp.DonGia;
+                item.PhanTramGiam = PricingHelper.PhanTramGiam(vouchers, sp.MaSP);
+                hopLe.Add(item);
+            }
+            if (hopLe.Count != cart.Count) SaveCart(hopLe);
+            return hopLe;
+        }
+
+        // Chỉ lấy các sản phẩm được tích chọn, chon = "1,5,9" (bỏ trống = tất cả)
+        private static List<CartItem> LocTheoChon(List<CartItem> cart, string? chon)
+        {
+            if (string.IsNullOrWhiteSpace(chon)) return cart;
+            var ids = chon.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return cart.Where(x => ids.Contains(x.MaSP.ToString())).ToList();
+        }
+
+        private void ThemVaoGio(SanPham sp, int soLuong)
+        {
+            soLuong = Math.Clamp(soLuong, 1, SO_LUONG_TOI_DA);
+            var cart = GetCart();
+            var item = cart.FirstOrDefault(x => x.MaSP == sp.MaSP);
+            if (item != null)
+                item.SoLuong = Math.Min(item.SoLuong + soLuong, SO_LUONG_TOI_DA);
+            else
+                cart.Add(new CartItem
+                {
+                    MaSP = sp.MaSP,
+                    TenSP = sp.TenSP,
+                    AnhDD = sp.AnhDD,
+                    DonGia = sp.DonGia,
+                    SoLuong = soLuong
+                });
+            SaveCart(cart);
         }
 
         private void SaveCart(List<CartItem> cart)
@@ -55,27 +101,14 @@ namespace WebQLBH.Controllers
             if (chan != null) return chan;
 
             var sp = _context.SanPham_CT(id);
-            if (sp == null) return NotFound();
+            if (sp == null || !sp.TrangThai) return NotFound();
 
-            var cart = GetCart();
-            var item = cart.FirstOrDefault(x => x.MaSP == id);
-            if (item != null)
-            {
-                item.SoLuong += Math.Max(1, soLuong);
-            }
-            else
-            {
-                cart.Add(new CartItem
-                {
-                    MaSP = sp.MaSP,
-                    TenSP = sp.TenSP,
-                    AnhDD = sp.AnhDD,
-                    DonGia = sp.DonGia,
-                    SoLuong = Math.Max(1, soLuong)
-                });
-            }
+            ThemVaoGio(sp, soLuong);
 
-            SaveCart(cart);
+            // Gọi bằng AJAX từ thẻ sản phẩm -> chỉ trả về số lượng mới trên biểu tượng giỏ hàng
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                return Json(new { tongSoLuong = GetCart().Sum(x => x.SoLuong) });
+
             TempData["SuccessMessage"] = $"Đã thêm \"{sp.TenSP}\" vào giỏ hàng!";
 
             var referer = Request.Headers["Referer"].ToString();
@@ -89,24 +122,10 @@ namespace WebQLBH.Controllers
             if (chan != null) return chan;
 
             var sp = _context.SanPham_CT(id);
-            if (sp == null) return NotFound();
+            if (sp == null || !sp.TrangThai) return NotFound();
 
-            var cart = GetCart();
-            var item = cart.FirstOrDefault(x => x.MaSP == id);
-            if (item != null)
-                item.SoLuong += Math.Max(1, soLuong);
-            else
-                cart.Add(new CartItem
-                {
-                    MaSP = sp.MaSP,
-                    TenSP = sp.TenSP,
-                    AnhDD = sp.AnhDD,
-                    DonGia = sp.DonGia,
-                    SoLuong = Math.Max(1, soLuong)
-                });
-
-            SaveCart(cart);
-            return RedirectToAction(nameof(Checkout));
+            ThemVaoGio(sp, soLuong);
+            return RedirectToAction(nameof(Checkout), new { chon = id.ToString() });
         }
 
         [HttpPost]
@@ -120,7 +139,7 @@ namespace WebQLBH.Controllers
             if (item != null)
             {
                 if (soLuong <= 0) cart.Remove(item);
-                else item.SoLuong = soLuong;
+                else item.SoLuong = Math.Min(soLuong, SO_LUONG_TOI_DA);
                 SaveCart(cart);
             }
             return RedirectToAction(nameof(Index));
@@ -143,15 +162,15 @@ namespace WebQLBH.Controllers
 
         // Bấm Mua Hàng -> Cả Khách vãng lai (Guest) và Khách có tài khoản (Customer) đều đặt được
         [HttpGet]
-        public IActionResult Checkout()
+        public IActionResult Checkout(string? chon = null)
         {
             var chan = ChanNhanVienVaAdmin();
             if (chan != null) return chan;
 
-            var cart = GetCart();
+            var cart = LocTheoChon(GetCart(), chon);
             if (!cart.Any())
             {
-                TempData["ErrorMessage"] = "Giỏ hàng của bạn đang trống!";
+                TempData["ErrorMessage"] = "Bạn chưa chọn sản phẩm nào để đặt mua!";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -169,17 +188,19 @@ namespace WebQLBH.Controllers
             ViewBag.MaTinh = new SelectList(_context.Tinh_DS(), "MaTinh", "TenTinh", kh?.XaPhuong?.MaTinh);
             ViewBag.TenXP = kh?.XaPhuong?.TenXP ?? "";
             ViewBag.TongTien = cart.Sum(x => x.ThanhTien);
+            ViewBag.PhiShip = PricingHelper.TinhPhiShip(cart.Sum(x => x.ThanhTien));
+            ViewBag.Chon = chon;
             return View(cart);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Checkout(string hoTen, string dienThoai, string email, string dcgh, byte maTinh, string tenXP, string? ghiChu)
+        public IActionResult Checkout(string? hoTen, string? dienThoai, string email, string dcgh, byte maTinh, string tenXP, string? ghiChu, string? chon)
         {
             var chan = ChanNhanVienVaAdmin();
             if (chan != null) return chan;
 
-            var cart = GetCart();
+            var cart = LocTheoChon(GetCart(), chon);
             if (!cart.Any()) return RedirectToAction(nameof(Index));
 
             var role = HttpContext.Session.GetString("UserRole");
@@ -189,35 +210,42 @@ namespace WebQLBH.Controllers
             // Ràng buộc chung: bắt buộc Email xác thực & Xã/Phường
             if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
             {
-                TempData["ErrorMessage"] = "Vui lòng nhập Email hợp lệ để xác thực thông tin đơn hàng!";
-                return RedirectToAction(nameof(Checkout));
+                TempData["ErrorMessage"] = "Vui lòng nhập Email hợp lệ!";
+                return RedirectToAction(nameof(Checkout), new { chon });
             }
 
-            if (string.IsNullOrWhiteSpace(tenXP) || string.IsNullOrWhiteSpace(dcgh))
+            if (maTinh == 0 || string.IsNullOrWhiteSpace(tenXP) || string.IsNullOrWhiteSpace(dcgh))
             {
-                TempData["ErrorMessage"] = "Vui lòng nhập đầy đủ Xã / Phường và địa chỉ giao hàng chi tiết!";
-                return RedirectToAction(nameof(Checkout));
+                TempData["ErrorMessage"] = "Vui lòng chọn Tỉnh / Thành phố, nhập Xã / Phường và địa chỉ giao hàng chi tiết!";
+                return RedirectToAction(nameof(Checkout), new { chon });
             }
 
             // Ràng buộc riêng cho Khách không tài khoản: bắt buộc đủ Họ tên & SĐT
             if (isGuest && (string.IsNullOrWhiteSpace(hoTen) || string.IsNullOrWhiteSpace(dienThoai)))
             {
                 TempData["ErrorMessage"] = "Khách mua không tài khoản vui lòng nhập đầy đủ Họ tên và Số điện thoại!";
-                return RedirectToAction(nameof(Checkout));
+                return RedirectToAction(nameof(Checkout), new { chon });
             }
 
             byte maXP = _context.XaPhuong_TimHoacThem(tenXP.Trim(), maTinh);
             byte maKHDatHang;
+            string tenNguoiNhan = hoTen?.Trim() ?? "";
+            string sdtNguoiNhan = dienThoai?.Trim() ?? "";
 
             if (!isGuest)
             {
                 maKHDatHang = (byte)maKHSession!.Value;
+
+                // Bỏ trống thì lấy theo thông tin tài khoản
+                var kh = _context.KhachHang_CT(maKHDatHang);
+                if (tenNguoiNhan == "") tenNguoiNhan = $"{kh?.HoKH} {kh?.TenKH}".Trim();
+                if (sdtNguoiNhan == "") sdtNguoiNhan = kh?.DienThoai ?? "";
             }
             else
             {
                 // Tách họ & tên cho khách vãng lai
-                var parts = hoTen.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                string ten = parts.Length > 0 ? parts[^1] : hoTen.Trim();
+                var parts = tenNguoiNhan.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                string ten = parts.Length > 0 ? parts[^1] : tenNguoiNhan;
                 string ho = parts.Length > 1 ? string.Join(" ", parts[..^1]) : "";
                 if (ho.Length > 30) ho = ho[..30];
                 if (ten.Length > 20) ten = ten[..20];
@@ -236,17 +264,16 @@ namespace WebQLBH.Controllers
                     {
                         HoKH = ho,
                         TenKH = ten,
-                        DienThoai = dienThoai.Trim(),
+                        DienThoai = sdtNguoiNhan,
                         Email = email.Trim(),
                         DiaChi = dcgh.Trim(),
                         MaXP = maXP,
                         TenDN = "guest_" + DateTime.Now.Ticks.ToString()[^8..],
-                        MatKhau = "GUEST"
+                        MatKhau = Guid.NewGuid().ToString("N") // không dùng để đăng nhập
                     };
                     _context.KhachHang_Them(guest);
                     maKHDatHang = _context.KhachHang_DS()
-                        .OrderByDescending(x => x.MaKH)
-                        .First().MaKH;
+                        .First(x => x.TenDN == guest.TenDN).MaKH;
                 }
             }
 
@@ -265,7 +292,10 @@ namespace WebQLBH.Controllers
                 DCGH = dcghLuu,
                 MaXP = maXP,
                 MaNV = nvMacDinh,
-                MaKH = maKHDatHang
+                MaKH = maKHDatHang,
+                TenNguoiNhan = tenNguoiNhan.Length > 60 ? tenNguoiNhan[..60] : tenNguoiNhan,
+                DienThoaiNhan = sdtNguoiNhan.Length > 15 ? sdtNguoiNhan[..15] : sdtNguoiNhan,
+                PhiShip = PricingHelper.TinhPhiShip(cart.Sum(x => x.ThanhTien))
             };
 
             byte maDBHMoi = _context.DonBH_Them(donBH);
@@ -276,11 +306,13 @@ namespace WebQLBH.Controllers
                     MaDBH = maDBHMoi,
                     MaSP = item.MaSP,
                     SLB = item.SoLuong,
-                    DGB = item.DonGia
+                    DGB = item.GiaBan
                 });
             }
 
-            HttpContext.Session.Remove(CART_KEY);
+            // Chỉ bỏ khỏi giỏ những sản phẩm vừa đặt
+            var daDat = cart.Select(x => x.MaSP).ToHashSet();
+            SaveCart(GetCart().Where(x => !daDat.Contains(x.MaSP)).ToList());
 
             if (!isGuest)
             {
@@ -289,7 +321,7 @@ namespace WebQLBH.Controllers
             }
             else
             {
-                TempData["SuccessMessage"] = $"Đặt hàng thành công! Mã đơn #{maDBHMoi} đã được ghi nhận. Chúng tôi sẽ xác thực qua Email: {email.Trim()}.";
+                TempData["SuccessMessage"] = $"Đặt hàng thành công! Mã đơn #{maDBHMoi} đã được ghi nhận. Chúng tôi sẽ liên hệ qua số {sdtNguoiNhan} để xác nhận đơn.";
                 return RedirectToAction(nameof(Index));
             }
         }

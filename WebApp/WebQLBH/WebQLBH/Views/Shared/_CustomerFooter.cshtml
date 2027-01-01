@@ -11,27 +11,27 @@
             <div class="col-lg-2 col-md-6">
                 <h5 class="c-footer-title">Danh Mục</h5>
                 <ul class="c-footer-links">
-                    <li><a asp-controller="SanPham" asp-action="Index">Vợt cầu lông</a></li>
-                    <li><a asp-controller="SanPham" asp-action="Index">Giày cầu lông</a></li>
-                    <li><a asp-controller="SanPham" asp-action="Index">Quần áo thể thao</a></li>
-                    <li><a asp-controller="SanPham" asp-action="Index">Ống cầu &amp; Phụ kiện</a></li>
+                    <li><a asp-controller="Shop" asp-action="Index" asp-route-nhom="1">Vợt cầu lông</a></li>
+                    <li><a asp-controller="Shop" asp-action="Index" asp-route-nhom="2">Giày cầu lông</a></li>
+                    <li><a asp-controller="Shop" asp-action="Index" asp-route-nhom="3">Quần áo thể thao</a></li>
+                    <li><a asp-controller="Shop" asp-action="Index" asp-route-nhom="4">Ống cầu &amp; Phụ kiện</a></li>
                 </ul>
             </div>
             <div class="col-lg-3 col-md-6">
                 <h5 class="c-footer-title">Chính Sách</h5>
                 <ul class="c-footer-links">
                     <li><a href="#">Chính sách bảo hành vợt</a></li>
-                    <li><a href="#">Chính sách đổi trả 7 ngày</a></li>
-                    <li><a href="#">Chính sách vận chuyển</a></li>
+                    <li><a asp-controller="Home" asp-action="ChinhSachDoiTra">Chính sách đổi trả 7 ngày</a></li>
+                    <li><a asp-controller="Home" asp-action="HuongDanMuaHang">Chính sách vận chuyển</a></li>
                     <li><a href="#">Bảo mật thông tin khách hàng</a></li>
                 </ul>
             </div>
             <div class="col-lg-3 col-md-6">
                 <h5 class="c-footer-title">Hỗ Trợ Khách Hàng</h5>
                 <ul class="c-footer-links">
-                    <li><a href="#">Hướng dẫn chọn vợt theo lối đánh</a></li>
+                    <li><a asp-controller="Home" asp-action="HuongDanChonVot">Hướng dẫn chọn vợt theo lối đánh</a></li>
                     <li><a href="#">Bảng quy đổi size giày cầu lông</a></li>
-                    <li><a asp-controller="DonBHs" asp-action="Index">Tra cứu đơn hàng</a></li>
+                    <li><a asp-controller="Cart" asp-action="MyOrders">Tra cứu đơn hàng</a></li>
                     <li><a href="#">Hệ thống chi nhánh</a></li>
                 </ul>
             </div>

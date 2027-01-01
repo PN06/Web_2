@@ -1,25 +1,15 @@
 @model WebQLBH.Models.SanPham
+@using WebQLBH.Helpers
 @inject WebQLBH.Data.AppDbContext DbContext
 @{
     var userRole = Context.Session.GetString("UserRole");
     bool isInternal = userRole == "Admin" || userRole == "Staff";
 
-    var now = DateTime.Now;
-    // Ưu tiên voucher áp dụng riêng cho sản phẩm này, nếu không có thì lấy voucher áp dụng tất cả (MaSP == null)
-    var voucher = DbContext.Vouchers
-        .Where(v => v.TrangThai
-                 && v.NgayBatDau <= now
-                 && v.NgayKetThuc >= now
-                 && (v.MaSP == Model.MaSP || v.MaSP == null))
-        .OrderByDescending(v => v.MaSP.HasValue)
-        .ThenByDescending(v => v.PhanTramGiam)
-        .FirstOrDefault();
-
-    bool coGiamGia = voucher != null && voucher.PhanTramGiam > 0;
-    int phanTram = coGiamGia ? voucher!.PhanTramGiam : 0;
+    int phanTram = PricingHelper.PhanTramGiam(PricingHelper.VoucherHieuLuc(DbContext), Model.MaSP);
+    bool coGiamGia = phanTram > 0;
 
     decimal giaGoc = Model.DonGia;
-    decimal giaGiam = coGiamGia ? Math.Round(giaGoc * (100 - phanTram) / 100m, 0) : giaGoc;
+    decimal giaGiam = PricingHelper.GiaSauGiam(giaGoc, phanTram);
     string tenNhom = Model.NhomSP?.TenNSP ?? "Sản phẩm";
 }
 
@@ -87,7 +77,7 @@
                 <span class="small fw-semibold text-dark">Số lượng:</span>
                 <div class="input-group input-group-sm" style="width: 100px;">
                     <button type="button" class="btn btn-outline-secondary px-2 js-qty-minus">-</button>
-                    <input type="number" name="quantity" value="1" min="1" max="99"
+                    <input type="number" name="soLuong" value="1" min="1" max="99"
                            class="form-control text-center fw-semibold px-1 js-qty-input" />
                     <button type="button" class="btn btn-outline-secondary px-2 js-qty-plus">+</button>
                 </div>
@@ -118,7 +108,7 @@
                     </button>
                     <button type="submit"
                             data-redirect="true"
-                            formaction="@Url.Action("Add", "Cart", new { id = Model.MaSP, redirectToCart = true })"
+                            formaction="@Url.Action("BuyNow", "Cart")"
                             class="btn btn-sm text-white fw-semibold flex-fill text-nowrap"
                             style="background-color: var(--brand-orange);">
                         <i class="bi bi-bag-check me-1"></i>Đặt mua ngay

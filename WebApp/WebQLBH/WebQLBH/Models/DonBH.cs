@@ -46,5 +46,17 @@ namespace WebQLBH.Models
 
         public string TrangThai { get; set; } = "Chờ xác nhận";
         public string? LyDoHuy { get; set; }
+
+        [Column(TypeName = "money")]
+        [Display(Name = "Phí vận chuyển")]
+        public decimal PhiShip { get; set; }
+
+        [StringLength(60)]
+        [Display(Name = "Người nhận")]
+        public string? TenNguoiNhan { get; set; }
+
+        [StringLength(15)]
+        [Display(Name = "SĐT người nhận")]
+        public string? DienThoaiNhan { get; set; }
     }
 }

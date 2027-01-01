@@ -11,6 +11,6 @@
     <div><label>Địa Chỉ:</label><br /><input asp-for="DiaChi" /></div><br />
     <div><label>Xã / Phường:</label><br /><select asp-for="MaXP" asp-items="ViewBag.MaXP"></select></div><br />
     <div><label>Tên Đăng Nhập:</label><br /><input asp-for="TenDN" /></div><br />
-    <div><label>Mật Khẩu:</label><br /><input asp-for="MatKhau" /></div><br />
+    <div><label>Mật Khẩu:</label><br /><input type="password" name="MatKhau" maxlength="100" autocomplete="new-password" placeholder="Để trống nếu không đổi" /></div><br />
     <div><button type="submit">Lưu Thay Đổi</button> | <a asp-action="Index">Quay Lại Danh Sách</a></div>
 </form>

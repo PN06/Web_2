@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using WebQLBH.Data;
+using WebQLBH.Filters;
 using WebQLBH.Models;
 
 namespace WebQLBH.Controllers
 {
+    [RoleAuthorize("Admin")]
     public class PhongBansController : Controller
     {
         private readonly AppDbContext _context;

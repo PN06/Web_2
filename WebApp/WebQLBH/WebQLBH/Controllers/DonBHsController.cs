@@ -60,7 +60,7 @@ namespace WebQLBH.Controllers
         }
 
         [HttpPost]
-        public IActionResult Create(DonBH dbh)
+        public IActionResult Create(DonBH dbh, byte maTinh, string? tenXP)
         {
             if (!RoleHelper.IsAdmin(HttpContext))
             {
@@ -72,13 +72,17 @@ namespace WebQLBH.Controllers
                 return RedirectToAction("Checkout", "Cart");
             }
 
+            if (maTinh == 0 || string.IsNullOrWhiteSpace(tenXP))
+                ModelState.AddModelError("MaXP", "Vui lòng chọn Tỉnh / Thành phố và nhập Xã / Phường.");
+
             if (ModelState.IsValid)
             {
+                dbh.MaXP = _context.XaPhuong_TimHoacThem(tenXP!, maTinh);
                 var maMoi = _context.DonBH_Them(dbh);
                 return RedirectToAction(nameof(Details), new { id = maMoi });
             }
-            ViewBag.MaXP = new SelectList(_context.XaPhuong_DS(), "MaXP", "TenXP", dbh.MaXP);
-            ViewBag.MaTinh = new SelectList(_context.Tinh_DS(), "MaTinh", "TenTinh");
+            ViewBag.MaTinh = new SelectList(_context.Tinh_DS(), "MaTinh", "TenTinh", maTinh);
+            ViewBag.TenXP = tenXP;
             ViewBag.MaNV = new SelectList(_context.NhanVien_DS(), "MaNV", "TenNV", dbh.MaNV);
             ViewBag.MaKH = new SelectList(_context.KhachHang_DS(), "MaKH", "TenKH", dbh.MaKH);
             return View(dbh);
@@ -112,6 +116,13 @@ namespace WebQLBH.Controllers
 
             if (ModelState.IsValid)
             {
+                // Form sửa không có trạng thái, lý do hủy và giờ đặt -> giữ nguyên giá trị cũ
+                var cu = _context.DonBH_CT(dbh.MaDBH);
+                if (cu == null) return NotFound();
+                dbh.TrangThai = cu.TrangThai;
+                dbh.LyDoHuy = cu.LyDoHuy;
+                if (dbh.NgayDat.Date == cu.NgayDat.Date) dbh.NgayDat = cu.NgayDat;
+
                 _context.DonBH_Sua(dbh);
                 return RedirectToAction(nameof(Index));
             }

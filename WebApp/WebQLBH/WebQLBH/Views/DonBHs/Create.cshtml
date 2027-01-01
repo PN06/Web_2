@@ -30,6 +30,7 @@
 
         <div class="card-body p-4">
             <form asp-action="Create" method="post">
+                <div asp-validation-summary="All" class="text-danger small mb-2"></div>
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label asp-for="NgayDat" class="form-label small fw-semibold">Ngày đặt</label>
@@ -57,7 +58,7 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">Xã / Phường *</label>
-                        <input type="text" name="tenXP" class="form-control" placeholder="Nhập tên Xã / Phường..." required />
+                        <input type="text" name="tenXP" value="@ViewBag.TenXP" class="form-control" placeholder="Nhập tên Xã / Phường..." required />
                     </div>
 
                     <div class="col-12">
